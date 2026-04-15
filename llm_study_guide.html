@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Complete Study Guide</title>
+<style>
+  :root { --sidebar-w: 280px; --accent: #2563eb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; font-size: 15px; line-height: 1.75; color: #1a1a1a; background: #f9f9f9; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w);
+    height: 100vh; overflow-y: auto; background: #1e293b; color: #e2e8f0;
+    padding: 20px 0; z-index: 100;
+  }
+  #sidebar h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+    color: #94a3b8; padding: 0 16px 12px; border-bottom: 1px solid #334155; margin-bottom: 8px; }
+  #sidebar ul { list-style: none; }
+  #sidebar ul li a {
+    display: block; padding: 5px 16px; font-size: 12.5px; color: #cbd5e1;
+    text-decoration: none; border-left: 3px solid transparent; transition: all .15s;
+  }
+  #sidebar ul li a:hover, #sidebar ul li a.active {
+    color: #fff; background: #334155; border-left-color: var(--accent);
+  }
+  #sidebar ul li a.sublink { padding-left: 30px; font-size: 11.5px; color: #94a3b8; }
+  #sidebar ul li a.sublink:hover { color: #e2e8f0; }
+
+  /* ── MAIN ── */
+  #main { margin-left: var(--sidebar-w); padding: 40px 60px; max-width: 960px; background: #fff; min-height: 100vh; }
+
+  /* ── COVER ── */
+  #cover { text-align: center; padding: 120px 40px; }
+  #cover h1 { font-size: 2.4em; color: #1e293b; margin-bottom: 16px; }
+  #cover .subtitle { font-size: 1.1em; color: #64748b; margin-bottom: 8px; }
+  #cover hr { border: none; border-top: 2px solid var(--accent); width: 80px; margin: 40px auto; }
+
+  /* ── CHAPTERS ── */
+  .chapter { padding-top: 60px; border-top: 3px solid #e2e8f0; margin-top: 60px; }
+  .chapter:first-of-type { border-top: none; margin-top: 0; }
+  .chapter-number { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-family: sans-serif; }
+  .chapter h1 { font-size: 1.9em; color: #1e293b; margin: 8px 0 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+  h2 { font-size: 1.25em; color: #1e40af; margin: 32px 0 12px; }
+  h3 { font-size: 1.05em; color: #374151; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { color: #1e293b; }
+
+  /* ── CODE ── */
+  pre { background: #1e293b; color: #e2e8f0; padding: 16px 20px; border-radius: 6px;
+    overflow-x: auto; margin: 16px 0; font-size: 12.5px; line-height: 1.6; font-family: 'Courier New', monospace; }
+  code { background: #f1f5f9; color: #be185d; padding: 2px 5px; border-radius: 3px; font-size: 13px; font-family: 'Courier New', monospace; }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── TABLES ── */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+  th { background: #1e293b; color: #e2e8f0; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* ── PRINT / PDF ── */
+  @media print {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 20px 40px; }
+    .chapter { page-break-before: always; }
+    #cover { page-break-after: always; }
+    pre { white-space: pre-wrap; word-break: break-all; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ SIDEBAR ════════════════════════ -->
+<nav id="sidebar">
+  <h2>📚 Study Guide</h2>
+  <ul>
+    <li><a href="#cover">Cover</a></li>
+    <li><a href="#ch1">1. Decoder-Only Transformers</a></li>
+    <li><a href="#ch1-bert" class="sublink">BERT vs GPT</a></li>
+    <li><a href="#ch1-tokenization" class="sublink">Tokenization</a></li>
+    <li><a href="#ch1-arch" class="sublink">Full Architecture</a></li>
+    <li><a href="#ch1-scale" class="sublink">Scale & GPT-3</a></li>
+
+    <li><a href="#ch2">2. Tokenization & BPE</a></li>
+    <li><a href="#ch2-why" class="sublink">Why Tokenization Matters</a></li>
+    <li><a href="#ch2-bpe" class="sublink">BPE Algorithm</a></li>
+    <li><a href="#ch2-gpt2" class="sublink">GPT-2 Regex Chunking</a></li>
+    <li><a href="#ch2-issues" class="sublink">LLM Failure Traces</a></li>
+
+    <li><a href="#ch3">3. Instruction Tuning / SFT</a></li>
+    <li><a href="#ch3-when" class="sublink">When to Fine-Tune</a></li>
+    <li><a href="#ch3-dataset" class="sublink">Dataset Format</a></li>
+    <li><a href="#ch3-trainer" class="sublink">SFTTrainer</a></li>
+    <li><a href="#ch3-speed" class="sublink">Speed Benchmarks</a></li>
+
+    <li><a href="#ch4">4. RLHF</a></li>
+    <li><a href="#ch4-why" class="sublink">Why RLHF Exists</a></li>
+    <li><a href="#ch4-pipeline" class="sublink">4-Stage Pipeline</a></li>
+    <li><a href="#ch4-reward" class="sublink">Reward Model</a></li>
+    <li><a href="#ch4-rebel" class="sublink">REBEL Algorithm</a></li>
+
+    <li><a href="#ch5">5. Direct Preference Optimization</a></li>
+    <li><a href="#ch5-problem" class="sublink">Problem DPO Solves</a></li>
+    <li><a href="#ch5-insight" class="sublink">Implicit Reward</a></li>
+    <li><a href="#ch5-loss" class="sublink">DPO Loss Function</a></li>
+    <li><a href="#ch5-vs" class="sublink">PPO vs DPO</a></li>
+
+    <li><a href="#ch6">6. Full FT vs PEFT / LoRA / QLoRA</a></li>
+    <li><a href="#ch6-when" class="sublink">When to Use PEFT</a></li>
+    <li><a href="#ch6-lora" class="sublink">LoRA Mechanics</a></li>
+    <li><a href="#ch6-qlora" class="sublink">QLoRA: 3 Concepts</a></li>
+    <li><a href="#ch6-variants" class="sublink">Variants & Quant</a></li>
+
+    <li><a href="#ch7">7. Practical Fine-Tuning HF</a></li>
+    <li><a href="#ch7-stack" class="sublink">The Toolstack</a></li>
+    <li><a href="#ch7-yaml" class="sublink">YAML Workflow</a></li>
+    <li><a href="#ch7-sft" class="sublink">SFTTrainer Details</a></li>
+    <li><a href="#ch7-eval" class="sublink">Evaluation Pipeline</a></li>
+
+    <li><a href="#ch8">8. Dataset Preparation</a></li>
+    <li><a href="#ch8-format" class="sublink">Format is Critical</a></li>
+    <li><a href="#ch8-alpaca" class="sublink">Alpaca Format</a></li>
+    <li><a href="#ch8-lora" class="sublink">LoRA Parameter Lessons</a></li>
+
+    <li><a href="#ch9">9. Why RAG</a></li>
+    <li><a href="#ch9-problem" class="sublink">The Core Problem</a></li>
+    <li><a href="#ch9-context" class="sublink">Context Window Limits</a></li>
+    <li><a href="#ch9-hallucination" class="sublink">Hallucinations</a></li>
+    <li><a href="#ch9-solution" class="sublink">RAG as Solution</a></li>
+
+    <li><a href="#ch10">10. Vector Databases</a></li>
+    <li><a href="#ch10-faiss" class="sublink">FAISS vs Vector DB</a></li>
+    <li><a href="#ch10-algo" class="sublink">Algorithms</a></li>
+    <li><a href="#ch10-filter" class="sublink">Metadata Filtering</a></li>
+    <li><a href="#ch10-serverless" class="sublink">Serverless DBs</a></li>
+
+    <li><a href="#ch11">11. Chunking Strategies</a></li>
+    <li><a href="#ch11-why" class="sublink">Why Chunking Exists</a></li>
+    <li><a href="#ch11-multi" class="sublink">Multi-Representation</a></li>
+    <li><a href="#ch11-raptor" class="sublink">RAPTOR Hierarchical</a></li>
+    <li><a href="#ch11-query" class="sublink">Query Translation</a></li>
+
+    <li><a href="#ch12">12. RAG Evaluation - RAGAS</a></li>
+    <li><a href="#ch12-problem" class="sublink">Why Hard</a></li>
+    <li><a href="#ch12-types" class="sublink">Query Types</a></li>
+    <li><a href="#ch12-pipeline" class="sublink">2-Stage Pipeline</a></li>
+
+    <li><a href="#ch13">13. Embedding Models</a></li>
+    <li><a href="#ch13-why" class="sublink">Why Fine-Tune Embeddings</a></li>
+    <li><a href="#ch13-arch" class="sublink">Architecture</a></li>
+    <li><a href="#ch13-loss" class="sublink">Loss Functions</a></li>
+    <li><a href="#ch13-multi" class="sublink">Multi-Dataset Training</a></li>
+
+    <li><a href="#ch14">14. ViT and CLIP</a></li>
+    <li><a href="#ch14-clip" class="sublink">What CLIP Does</a></li>
+    <li><a href="#ch14-encoders" class="sublink">Two Encoders</a></li>
+    <li><a href="#ch14-loss" class="sublink">Contrastive Loss</a></li>
+    <li><a href="#ch14-vit" class="sublink">Vision Transformers</a></li>
+
+    <li><a href="#ch15">15. Vision-Language Models</a></li>
+    <li><a href="#ch15-llava" class="sublink">LLaVA Architecture</a></li>
+    <li><a href="#ch15-gpt4v" class="sublink">GPT-4V</a></li>
+    <li><a href="#ch15-training" class="sublink">Training Pipeline</a></li>
+
+    <li><a href="#ch16">16. Prompting Techniques</a></li>
+    <li><a href="#ch16-zeroshot" class="sublink">Zero-Shot vs Few-Shot</a></li>
+    <li><a href="#ch16-cot" class="sublink">Chain-of-Thought</a></li>
+    <li><a href="#ch16-sc" class="sublink">Self-Consistency</a></li>
+    <li><a href="#ch16-chain" class="sublink">Prompt Chaining</a></li>
+
+    <li><a href="#ch17">17. Structured Outputs</a></li>
+    <li><a href="#ch17-concept" class="sublink">Core Concept</a></li>
+    <li><a href="#ch17-flow" class="sublink">5-Step Flow</a></li>
+    <li><a href="#ch17-strict" class="sublink">Strict Mode</a></li>
+    <li><a href="#ch17-custom" class="sublink">Custom Tools</a></li>
+
+    <li><a href="#ch18">18. LLM Evaluation</a></li>
+    <li><a href="#ch18-mc" class="sublink">Multiple-Choice</a></li>
+    <li><a href="#ch18-verify" class="sublink">Verifiers</a></li>
+    <li><a href="#ch18-arena" class="sublink">Arena Leaderboards</a></li>
+    <li><a href="#ch18-judge" class="sublink">LLM-as-Judge</a></li>
+
+    <li><a href="#ch19">19. Hallucination Detection</a></li>
+    <li><a href="#ch19-what" class="sublink">What Is Hallucination</a></li>
+    <li><a href="#ch19-selfcheck" class="sublink">SelfCheckGPT</a></li>
+    <li><a href="#ch19-methods" class="sublink">4 Detection Methods</a></li>
+    <li><a href="#ch19-mitigate" class="sublink">Mitigation</a></li>
+  </ul>
+</nav>
+
+<!-- ════════════════════════ MAIN ════════════════════════ -->
+<div id="main">
+
+<!-- COVER -->
+<div id="cover">
+  <div class="chapter-number">Complete Study Guide</div>
+  <h1>How LLMs Are Trained, Deployed & Evaluated</h1>
+  <p class="subtitle">From Decoder-Only Transformers to Multimodal Models</p>
+  <p class="subtitle">RAG · Fine-Tuning · RLHF · DPO · Evaluation · Safety</p>
+  <hr>
+  <p class="subtitle">A comprehensive upskilling guide for data scientists<br>transitioning from classical NLP to Generative AI</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 1
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch1">
+  <div class="chapter-number">Chapter 1</div>
+  <h1>From BERT to GPT: Understanding Decoder-Only Transformer Architectures</h1>
+
+  <h2 id="ch1-bert">BERT vs GPT in One Sentence</h2>
+  <p>BERT reads bidirectionally to <em>understand</em> text. GPT reads left-to-right to <em>generate</em> text, predicting the next token from all previous ones.</p>
+
+  <h2 id="ch1-tokenization">Tokenization</h2>
+  <p>Raw text → integers via a lookup table. Character-level (65 tokens, long sequences) works for learning; production systems use subword BPE (~50K tokens, shorter sequences). Same idea, different granularity.</p>
+
+  <h2>How Training Data is Structured</h2>
+  <p>Text is chunked into fixed-length <strong>blocks</strong> (context windows). One chunk of 8 characters contains 8 training examples — predict token 2 from token 1, predict token 3 from tokens 1-2, and so on. Multiple chunks are processed in parallel as a <strong>batch</strong> for GPU efficiency.</p>
+
+  <h2>Self-Attention: The Core Idea</h2>
+  <p>Each token projects itself into three vectors:</p>
+  <ul>
+    <li><strong>Query</strong> — "what am I looking for?"</li>
+    <li><strong>Key</strong> — "what do I contain?"</li>
+    <li><strong>Value</strong> — "what will I share?"</li>
+  </ul>
+  <p>Attention score = Q · Kᵀ / √d. Scores get <strong>causal-masked</strong> (upper triangle → -∞) so no token sees the future, then softmaxed into weights, then used to compute a weighted sum of Values. Result: each token aggregates relevant past information in a data-dependent way.</p>
+
+  <h2>Multi-Head Attention</h2>
+  <p>Run several attention heads in parallel, each learning different relationships. Concatenate outputs, project back to model dimension. Think group convolution — parallel specialized channels.</p>
+
+  <h2>One Full Transformer Block</h2>
+  <pre><code>x = x + MultiHeadAttention(LayerNorm(x))   # communicate
+x = x + FeedForward(LayerNorm(x))           # think</code></pre>
+  <p><strong>Residual connections</strong> keep gradients flowing through deep networks. <strong>LayerNorm</strong> stabilizes activations. <strong>FeedForward</strong> (Linear → ReLU → Linear, 4× hidden expansion) lets each token independently process what it gathered.</p>
+
+  <h2 id="ch1-arch">Full GPT Architecture</h2>
+  <p>Token Embeddings + Positional Embeddings → N × Transformer Blocks → LayerNorm → Linear(vocab_size) → Cross-Entropy Loss</p>
+  <p>Positional embeddings are necessary because attention has no built-in sense of order.</p>
+
+  <h2 id="ch1-scale">Scale is the Only Difference Between Toy and GPT-3</h2>
+  <table>
+    <tr><th></th><th>This Lecture</th><th>GPT-3</th></tr>
+    <tr><td>Parameters</td><td>10M</td><td>175B</td></tr>
+    <tr><td>Training tokens</td><td>300K</td><td>300B</td></tr>
+    <tr><td>Layers</td><td>6</td><td>96</td></tr>
+  </table>
+  <p>Same architecture. Vastly more scale.</p>
+
+  <h2>Decoder-Only vs. Encoder-Decoder</h2>
+  <p>The original paper used both — encoder reads source language (full bidirectional attention), decoder generates target language (causal attention + cross-attention to encoder). GPT drops the encoder entirely since there's nothing to condition on — just pure text generation with a causal mask.</p>
+
+  <h2>Pre-Training → ChatGPT</h2>
+  <p>Pre-training gives you a document completer, not an assistant. ChatGPT adds <strong>RLHF</strong> on top: fine-tune on (question, answer) pairs → train a reward model on human preference rankings → use RL (PPO) to optimize the language model against that reward. Same base model, aligned behavior.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 2
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch2">
+  <div class="chapter-number">Chapter 2</div>
+  <h1>Tokenization &amp; BPE: What Actually Happens Under the Hood</h1>
+
+  <h2 id="ch2-why">Why Tokenization Matters More Than You Think</h2>
+  <p>Most LLM quirks that <em>look</em> like model failures are actually tokenization failures. Can't spell words? Tokenization. Bad at arithmetic? Tokenization. Worse on non-English text? Tokenization. Understanding this layer saves you enormous debugging time.</p>
+
+  <h2>From Text to Bytes: The Unicode → UTF-8 Pipeline</h2>
+  <p>Every string in Python is a sequence of Unicode code points (~150,000 defined characters). You could use these integers directly, but the Unicode standard keeps changing and the vocab would be huge and unstable. Instead, we encode strings into <strong>UTF-8 bytes</strong> — a variable-length encoding where each code point becomes 1–4 bytes. This gives a stable, compact representation with a vocabulary of exactly <strong>256 possible byte values</strong>.</p>
+  <p>The problem: 256 is too small a vocabulary. Your sequences become extremely long, and a Transformer can only attend over a finite context window. Long sequences burn through that context fast. So you can't use raw bytes directly either. The solution is BPE — compress the byte sequences into a tunable vocabulary size.</p>
+
+  <h2 id="ch2-bpe">Byte Pair Encoding (BPE): The Algorithm</h2>
+  <p>BPE is simple. Start with raw bytes (vocab size = 256). Then repeat:</p>
+  <ol>
+    <li>Count every consecutive pair of tokens in the corpus.</li>
+    <li>Find the most frequent pair.</li>
+    <li>Mint a new token (ID 257, 258, ...) representing that pair.</li>
+    <li>Replace every occurrence of that pair with the new token.</li>
+    <li>Repeat until you hit your target vocabulary size.</li>
+  </ol>
+  <p>Each merge slightly compresses the sequence and grows the vocabulary by one. After 20 merges on a sample text, a 24,000-byte corpus compresses to ~19,000 tokens — a 1.27x compression ratio. After 50,000 merges (GPT-2's setting), you get ~50,257 tokens and much denser sequences. GPT-4 uses ~100,000 tokens, roughly halving sequence length vs GPT-2 for the same text.</p>
+  <p>The <strong>tokenizer is a completely separate object from the LLM</strong>. It has its own training set, trains once as a preprocessing step, and produces two artifacts: a <code>merges</code> dictionary (the merge order) and a <code>vocab</code> dictionary (integer → bytes). These two tables are all you need to encode and decode any text.</p>
+
+  <h2 id="ch2-gpt2">GPT-2's Regex Chunking: Enforcing Merge Boundaries</h2>
+  <p>Naive BPE would merge across categories — "dog." and "dog!" would become separate tokens, polluting the vocabulary with punctuation variants of the same word. GPT-2 prevents this by <strong>chunking text with a regex before BPE runs</strong>. The pattern splits text into separate pieces for: apostrophe contractions, letters, numbers, punctuation, and whitespace. BPE then runs independently within each chunk, and results are concatenated. This ensures letters never merge with punctuation, numbers never merge with letters, etc.</p>
+  <p>GPT-4 improved this regex in two key ways: added case-insensitivity (fixing inconsistent apostrophe handling between upper/lowercase) and capped number merges at 3 digits (preventing arbitrarily long number tokens). GPT-4 also explicitly merges repeated spaces into single tokens — the main reason Python code handling improved dramatically between GPT-2 and GPT-4. In GPT-2, every indentation space is a separate token (token 220), bloating Python sequences. In GPT-4, groups of spaces merge into one token, preserving context budget.</p>
+
+  <h2>Special Tokens</h2>
+  <p>Beyond BPE-merged tokens, you can manually inject <strong>special tokens</strong> with reserved IDs. GPT-2 has one: <code>&lt;|endoftext|&gt;</code> (ID 50256), inserted between documents during training to signal "what follows is unrelated." The LLM learns from data to treat this as a context boundary.</p>
+  <p>Chat models add many more: <code>&lt;|im_start|&gt;</code>, <code>&lt;|im_end|&gt;</code>, role markers, tool-use delimiters, etc. — all the scaffolding that structures a conversation. Adding special tokens requires <strong>minor model surgery</strong>: extend the embedding table with new rows (randomly initialized) and extend the final linear layer. Only those new rows need training; the rest of the model can be frozen.</p>
+
+  <h2>Non-English Text: The Token Bloat Problem</h2>
+  <p>The tokenizer training set is typically English-heavy. This means English words get aggressively merged into long tokens (efficient), while non-English text stays fragmented into many short tokens (inefficient). "Hello" = 1 token. Its Korean equivalent "안녕하세요" = 3 tokens. The same semantic content occupies 3× more of the context window, leaving less room for actual reasoning. This is a structural disadvantage baked into the tokenizer, independent of the model's language knowledge.</p>
+
+  <h2 id="ch2-issues">Why LLMs Fail at Specific Tasks — Traced to Tokenization</h2>
+  <p><strong>Spelling/character tasks</strong>: A token like <code>DefaultCellStyle</code> is a single unit to the model. It has no direct access to its individual characters. Asking "how many L's are in DefaultCellStyle?" is like asking someone to count letters in a word they only know as a symbol.</p>
+  <p><strong>Arithmetic</strong>: Numbers tokenize arbitrarily. 127 might be one token; 677 might be two. The model sees addition operands as inconsistently chunked blobs with no reliable digit-level structure — yet addition is a digit-by-digit algorithm.</p>
+  <p><strong>Trailing whitespace warning</strong>: If you end a prompt with a space, that space becomes token 220. But in training data, spaces are always <em>prefixed</em> to the next word (e.g., " ocean" is one token). A lone trailing space is almost never seen in training — it's a partial token that the model has no idea how to continue from, producing degraded output.</p>
+  <p><strong>The SolidGoldMagikarp bug</strong>: A Reddit username appeared so frequently in the <em>tokenizer</em> training data that it got its own merged token. But it never appeared in the <em>LLM</em> training data — so that token's embedding row was randomly initialized and never updated during model training. Querying the model about it is like reading uninitialized memory: completely undefined behavior. The model produces evasions, hallucinations, or insults.</p>
+
+  <h2>SentencePiece vs TikToken</h2>
+  <p><strong>TikToken</strong> (OpenAI): Encodes to UTF-8 bytes first, then runs BPE on bytes. Clean, simple, deterministic. Inference-only — no public training code.</p>
+  <p><strong>SentencePiece</strong> (Google, used by LLaMA/Mistral): Runs BPE directly on Unicode code points, then falls back to bytes for rare characters via a "byte fallback" option. Has accumulated significant historical complexity — concepts like "sentences," maximum sentence length, normalization rules, and dozens of configuration parameters that are easy to misconfigure. Supports both training and inference, which is its main practical advantage.</p>
+
+  <h2>Vocabulary Size: The Goldilocks Problem</h2>
+  <p>Too small → sequences too long, context window exhausted quickly. Too large → embedding table and final linear layer grow, each token appears rarely in training (undertrained embeddings), and too much information is crammed into single tokens for the Transformer to process. Current sweet spot: <strong>32K–100K tokens</strong> for most state-of-the-art models.</p>
+  <p>One practical note: <strong>YAML is more token-efficient than JSON</strong> for structured data. Same content encoded as JSON vs YAML can differ by 15–20% in token count — meaningful when you're paying per token or fighting context limits.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 3
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch3">
+  <div class="chapter-number">Chapter 3</div>
+  <h1>Instruction Tuning / Supervised Fine-Tuning (SFT) in 2025</h1>
+
+  <h2 id="ch3-when">When Should You Fine-Tune?</h2>
+  <p>Before fine-tuning, always ask: can prompting alone solve this? Modern LLMs are powerful enough out-of-the-box for many tasks. Fine-tuning makes sense when you need consistent performance on a specific task, domain-specific knowledge (terminology, reasoning patterns), controlled output style, reduced hallucinations, or a smaller/cheaper specialized model. If an existing open model already solves your problem — measure first, fine-tune second.</p>
+
+  <h2>What Is SFT?</h2>
+  <p><strong>Supervised Fine-Tuning (SFT)</strong> is the process of taking a pretrained base LLM (which just completes text) and teaching it to follow instructions by training it on (instruction, response) pairs. This is what turns a document-completing base model into an assistant that answers questions, explains reasoning, or follows a specific format. The model learns by seeing thousands of examples of the behavior you want.</p>
+
+  <h2>Three Fine-Tuning Methods You Need to Know</h2>
+  <p><strong>Full Fine-Tuning</strong>: Update all model weights. Best performance, but requires massive GPU memory — impractical on consumer hardware for 7B+ models.</p>
+  <p><strong>QLoRA (Quantized Low-Rank Adaptation)</strong>: The consumer GPU workhorse. The base model weights are frozen and quantized to 4-bit (reducing memory by ~4×). A small set of trainable "adapter" matrices (LoRA layers) are injected into the model and trained on top. You're only updating a tiny fraction of parameters. Slight performance trade-off vs full fine-tuning, but runs on a single 24GB GPU. After training, you can merge the adapter back into the base model for standalone inference.</p>
+  <p><strong>Spectrum</strong>: Instead of training all layers (full fine-tuning) or generic adapter layers (LoRA), Spectrum uses Signal-to-Noise Ratio (SNR) analysis to identify <em>which specific layers</em> carry the most useful information for your task — and only trains those. It achieves near-full-fine-tuning quality with less compute. In benchmarks, Spectrum at 30% SNR layers achieved 58% accuracy on GSM8K math vs 54% for QLoRA — about 4% better, at only marginally more training time.</p>
+
+  <h2 id="ch3-dataset">Dataset Format for SFT</h2>
+  <p>SFT requires structured data. The standard format is the <strong>conversational format</strong>:</p>
+  <pre><code>{
+  "messages": [
+    {"role": "system", "content": "You are a math tutor..."},
+    {"role": "user", "content": "Solve: 2x + 5 = 13"},
+    {"role": "assistant", "content": "Step 1: subtract 5..."}
+  ]
+}</code></pre>
+  <p>The system message defines the persona and task structure. The user message is the instruction. The assistant message is the target response the model learns to produce. You convert your raw dataset into this format, save it as JSONL, and feed it to the trainer.</p>
+  <p>Most fine-tuning datasets today are <strong>synthetically generated</strong> — you take a base dataset, run it through a strong LLM (like GPT-4), and generate high-quality responses at scale. Human annotation is highest quality but most expensive. The example here uses Microsoft's Orca-Math dataset with 200,000 math word problems.</p>
+
+  <h2 id="ch3-trainer">The Training Setup: SFTTrainer</h2>
+  <p>The <code>SFTTrainer</code> from Hugging Face's <code>trl</code> library handles the heavy lifting. Key things it does beyond standard training: trains only on the assistant's responses (ignoring the prompt tokens in the loss), supports packing (bin-packing multiple short examples into one sequence to avoid wasted padding), handles PEFT methods like QLoRA and Spectrum, and integrates with DeepSpeed for multi-GPU training.</p>
+  <p>One non-obvious gotcha with Llama models: the base model's special chat tokens (like <code>&lt;|im_start|&gt;</code>) are untrained. You must include <code>lm_head</code> and <code>embed_tokens</code> in <code>lora_modules_to_save</code> so those token embeddings get trained alongside the LoRA adapters.</p>
+
+  <h2 id="ch3-speed">Speed vs. Quality: What the Numbers Show</h2>
+  <p>Training Llama-3.1-8B on 10,000 samples on a single L4 24GB GPU:</p>
+  <table>
+    <tr><th>Optimization Stack</th><th>Training Time</th></tr>
+    <tr><td>QLoRA only</td><td>~360 min</td></tr>
+    <tr><td>+ Packing</td><td>~290 min</td></tr>
+    <tr><td>+ Liger Kernels</td><td>~220 min</td></tr>
+    <tr><td>+ Flash Attention</td><td>~135 min</td></tr>
+    <tr><td>4× GPUs + all above</td><td>~33 min</td></tr>
+    <tr><td>8× GPUs + all above</td><td>~18 min</td></tr>
+  </table>
+
+  <h2>Evaluation: Don't Skip This</h2>
+  <p>After fine-tuning, you must evaluate on a held-out benchmark — not just qualitative testing. For math tasks, GSM8K (8,500 grade-school math problems requiring multi-step reasoning) is the standard benchmark. The evaluation framework <code>lm-eval-harness</code> runs the benchmark automatically against any OpenAI-compatible API endpoint.</p>
+  <p>Result from the example: 54% GSM8K accuracy with QLoRA and just 10K training samples — from a model that had no special math fine-tuning before. Spectrum got 58%, and 3 epochs of Spectrum got 60%.</p>
+
+  <h2>The Full Pipeline in One View</h2>
+  <pre><code>Raw Dataset → Conversational Format (JSONL)
+     ↓
+Load Base Model (4-bit quantized for QLoRA)
+     ↓
+SFTTrainer: train LoRA adapters on assistant responses only
+     ↓
+Merge adapter + base model (for standalone deployment)
+     ↓
+Deploy with TGI/vLLM → Evaluate with lm-eval-harness</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 4
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch4">
+  <div class="chapter-number">Chapter 4</div>
+  <h1>RLHF: Reward Modeling &amp; Policy Optimization</h1>
+
+  <h2 id="ch4-why">Why RLHF Exists</h2>
+  <p>SFT teaches a model to imitate examples. But "good" responses are often subjective — helpfulness, safety, and tone are hard to capture in a fixed dataset. RLHF solves this by replacing the imitation signal with a <strong>learned reward signal</strong> derived from human preferences, then optimizing the model to maximize that reward. This is what transforms a well-trained SFT model into something that genuinely behaves the way humans want.</p>
+
+  <h2 id="ch4-pipeline">The Full Pipeline at a Glance</h2>
+  <p>RLHF has four sequential stages: generate candidate responses → score them with a reward model → filter and prepare the data → update the model's parameters using an RL algorithm. Each stage feeds the next.</p>
+
+  <h2>Stage 1: Generating Candidate Responses</h2>
+  <p>You start with your SFT model (the "policy") and a dataset of prompts. For each prompt, you generate <strong>multiple diverse responses</strong> — typically 5 or more — using temperature sampling. Diversity matters because you need variation in quality for the reward model to meaningfully rank them. A higher temperature (e.g., 0.8) produces more varied outputs. A fast inference library like vLLM is used here because you're generating millions of tokens across thousands of prompts, and speed matters.</p>
+
+  <h2 id="ch4-reward">Stage 2: The Reward Model</h2>
+  <p>The reward model (RM) is a separate neural network — typically a fine-tuned LLM with a scalar output head — that takes a (prompt, response) pair and outputs a single number: how good is this response? Higher = better. It's trained on human preference data: pairs of responses where humans labeled which one they preferred.</p>
+  <p>This is the crucial abstraction: instead of needing a human to evaluate every single response during training, the reward model acts as a <strong>proxy for human judgment</strong> at scale.</p>
+
+  <h2>Stage 3: Filtering and Data Preparation</h2>
+  <p>Raw generated data needs cleaning before training. Three things happen here:</p>
+  <p><strong>Length filtering</strong>: Prompts over 1,024 tokens and responses over 2,048 tokens are dropped to prevent GPU memory crashes during training.</p>
+  <p><strong>Choosing best and worst</strong>: For each prompt, you select the highest-reward response (called "chosen") and the lowest-reward response (called "rejected") from your N candidates. This chosen/rejected pair is what the RL algorithm trains on — it needs contrast to know which direction to push the model.</p>
+  <p><strong>Deduplication</strong>: Pairs where chosen and rejected are identical get removed — there's nothing to learn from them.</p>
+
+  <h2 id="ch4-rebel">Stage 4: Policy Optimization — How the Model Actually Updates</h2>
+  <p>This is where RL enters. The core question: given that we know response Y was better than response Y', how do we update the model's parameters to make Y more likely and Y' less likely?</p>
+  <p>The classic approach is <strong>PPO (Proximal Policy Optimization)</strong>, which treats the LLM as a policy (it outputs action = next token, given state = context). PPO computes an advantage signal (how much better was this response than expected?), then updates the model weights to increase the probability of high-advantage responses while keeping updates small enough not to destroy prior knowledge. PPO requires a separate <strong>critic/value model</strong> to estimate expected rewards, making it complex and memory-heavy — you're essentially running two large models simultaneously.</p>
+  <p><strong>REBEL</strong> (used in this tutorial) is a simpler alternative. Instead of the PPO machinery, it frames the update as a regression problem: the difference in log-probabilities between the new policy and the old policy (for chosen vs rejected) should match the difference in their reward scores. The loss function is:</p>
+  <pre><code>loss = ((log π_new(chosen) - log π_old(chosen)) 
+      - (log π_new(rejected) - log π_old(rejected))) / η 
+      - (reward_chosen - reward_rejected))²</code></pre>
+  <p>No critic model, no clipping, just regression — yet with strong theoretical guarantees.</p>
+
+  <h2>What the Numbers Show</h2>
+  <p>One single iteration of RLHF on Llama-3-8B-Instruct produced dramatic gains:</p>
+  <table>
+    <tr><th>Benchmark</th><th>Base SFT Model</th><th>After 1 RLHF Iteration</th></tr>
+    <tr><td>AlpacaEval LC Win Rate</td><td>22.9%</td><td>48.3%</td></tr>
+    <tr><td>ArenaHard</td><td>22.3</td><td>34.5</td></tr>
+    <tr><td>MT-Bench</td><td>8.10</td><td>8.13</td></tr>
+  </table>
+
+  <h2>The Conceptual Summary</h2>
+  <p>SFT teaches the model <em>what</em> to say by imitation. RLHF teaches the model <em>how good</em> its outputs are via a reward signal, then optimizes to maximize that signal. The reward model is the bridge between human preferences and gradient updates. PPO is the standard RL algorithm for this but is operationally complex. Simpler alternatives like REBEL, DPO, and SimPO achieve similar results with less machinery — all using the same four-stage pipeline of generate → score → filter → update.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 5
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch5">
+  <div class="chapter-number">Chapter 5</div>
+  <h1>Direct Preference Optimization (DPO)</h1>
+
+  <h2 id="ch5-problem">The Problem DPO Solves</h2>
+  <p>From the previous topic, you know RLHF with PPO requires four model copies in memory (policy, reference policy, reward model, value function), online sampling during training, and delicate hyperparameter tuning. It works well but is expensive and unstable. DPO asks: what if we could solve the exact same RLHF objective — align the model to human preferences — without a separate reward model and without any RL at all?</p>
+  <p>The answer is yes. And the mechanism is surprisingly elegant.</p>
+
+  <h2 id="ch5-insight">The Core Insight: Your LLM Is Already a Reward Model</h2>
+  <p>DPO's key insight is that the reward function doesn't need to be a separate network. It can be <strong>implicitly encoded in the policy itself</strong>. Specifically, you can mathematically derive an implicit reward from the ratio of log-probabilities between your current policy and a fixed reference policy (your SFT model):</p>
+  <pre><code>implicit_reward(x, y) = β × log(π_current(y|x) / π_reference(y|x))</code></pre>
+  <p>If your model assigns a much higher probability to response Y than the reference model does, Y has a high implicit reward. If it assigns lower probability, Y has a low implicit reward. The β hyperparameter controls how far the policy is allowed to drift from the reference.</p>
+  <p>This is the entire trick. No separate reward network needed — the reward lives inside the probability ratios.</p>
+
+  <h2>The Math (Simplified)</h2>
+  <p>DPO is derived from the standard RLHF objective in four steps:</p>
+  <p><strong>Step 1</strong>: Solve for the optimal policy analytically. It turns out the optimal solution to the RLHF objective has a closed form — the optimal policy is proportional to the reference policy scaled by the exponentiated reward.</p>
+  <p><strong>Step 2</strong>: Rearrange that optimal policy expression to express the reward as a function of the policy instead. This gives you the implicit reward formula above, plus a partition function Z(x) that sums over all possible completions.</p>
+  <p><strong>Step 3</strong>: Plug this implicit reward into the Bradley-Terry preference model (which says the probability that response A is preferred over B = sigmoid(reward_A - reward_B)). The partition function Z(x) cancels out in the pairwise subtraction — this is the mathematical lucky break that makes DPO tractable.</p>
+  <p><strong>Step 4</strong>: Train the policy to match this implicit preference distribution. The resulting loss is a standard binary cross-entropy ranking loss — no RL required.</p>
+
+  <h2 id="ch5-loss">The DPO Loss Function</h2>
+  <pre><code>L_DPO = -log σ(β × [log π(chosen|x)/π_ref(chosen|x) 
+                  - log π(rejected|x)/π_ref(rejected|x)])</code></pre>
+  <p>In plain English: for each (prompt, chosen, rejected) triple, push the model to assign relatively higher probability to the chosen response and relatively lower probability to the rejected response — where "relatively" means compared to the reference policy. The β hyperparameter (typically 0.1) controls aggressiveness.</p>
+  <p>This is trained offline over a static preference dataset using standard gradient descent, exactly like training a classifier. No sampling, no critic, no clipping.</p>
+
+  <h2>Why the Weighting Term Matters</h2>
+  <p>The gradient of the DPO loss has three components working together:</p>
+  <ul>
+    <li>A <strong>weighting term</strong> (sigmoid output, range 0–1) that is <em>larger</em> when the model's implicit reward is wrong — i.e., when the model currently rates the rejected response higher than the chosen one. Hard examples get bigger updates.</li>
+    <li>A <strong>positive gradient</strong> that increases the probability of the chosen response.</li>
+    <li>A <strong>negative gradient</strong> that decreases the probability of the rejected response.</li>
+  </ul>
+  <p>Without the weighting term, you get "unlikelihood training" — uniformly penalizing rejected responses regardless of context. This causes the model to degenerate. The weighting term is what makes DPO actually work: it focuses learning on the examples where the model is currently wrong.</p>
+
+  <h2 id="ch5-vs">PPO vs DPO: The Practical Difference</h2>
+  <table>
+    <tr><th></th><th>PPO-RLHF</th><th>DPO</th></tr>
+    <tr><td>Reward model</td><td>Separate trained network</td><td>Implicit in policy</td></tr>
+    <tr><td>Model copies in memory</td><td>4 (policy, ref, RM, value fn)</td><td>2 (policy + reference)</td></tr>
+    <tr><td>Training mode</td><td>Online (generates during training)</td><td>Offline (static dataset)</td></tr>
+    <tr><td>RL optimizer</td><td>Yes (PPO)</td><td>No (gradient descent)</td></tr>
+    <tr><td>Stability</td><td>Tricky, needs tuning</td><td>More stable</td></tr>
+    <tr><td>Performance ceiling</td><td>Higher (especially at scale)</td><td>Slightly lower, but close</td></tr>
+  </table>
+
+  <h2>Common Misconception</h2>
+  <p>DPO does <strong>not</strong> eliminate reward modeling. It eliminates the <em>explicit, separate</em> reward model. Internally, DPO is still learning a reward model — it's just implicit, living inside the policy's log-probability ratios. The paper's subtitle says it directly: <em>"Your Language Model is Secretly a Reward Model."</em></p>
+
+  <h2>The Conceptual Summary</h2>
+  <p>RLHF says: train a reward model, then use RL to maximize it. DPO says: skip both — derive an implicit reward directly from probability ratios between your model and a reference, then train with a simple ranking loss. Same destination, much simpler path. This is why DPO democratized alignment research — it requires no RL infrastructure, half the GPU memory, and produces competitive results that make it a standard component in most modern LLM post-training pipelines.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 6
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch6">
+  <div class="chapter-number">Chapter 6</div>
+  <h1>Full Fine-Tuning vs PEFT: LoRA, QLoRA and Beyond</h1>
+
+  <h2 id="ch6-when">The Core Problem: Why You Can't Just Fine-Tune Everything</h2>
+  <p>Full fine-tuning updates every single parameter in the model. For a 7B parameter model stored in float16, that's ~14GB just to hold the weights — then you need optimizer states, gradients, and activations on top. A 7B model requires 60+ GB of VRAM for full fine-tuning. That's multiple A100s. For a 70B model, it's effectively inaccessible to most teams. PEFT techniques solve this by drastically reducing the number of parameters you actually train.</p>
+
+  <h2>When to Use Full Fine-Tuning vs PEFT</h2>
+  <table>
+    <tr><th></th><th>Full Fine-Tuning</th><th>LoRA</th><th>QLoRA</th></tr>
+    <tr><td>Parameters updated</td><td>100%</td><td>~0.1–1%</td><td>~0.1–1%</td></tr>
+    <tr><td>Base model precision</td><td>FP16/BF16</td><td>FP16/BF16</td><td>4-bit</td></tr>
+    <tr><td>VRAM (7B model)</td><td>60+ GB</td><td>~16 GB</td><td>~6–8 GB</td></tr>
+    <tr><td>Consumer GPU compatible</td><td>No</td><td>Limited</td><td>Yes</td></tr>
+    <tr><td>Quality vs full FT</td><td>Baseline</td><td>~98–99%</td><td>~96–98%</td></tr>
+  </table>
+
+  <h2 id="ch6-lora">LoRA: The Core Idea</h2>
+  <p>LoRA (Low-Rank Adaptation) exploits a mathematical insight: the updates that fine-tuning makes to a weight matrix are <strong>low-rank</strong>. Meaning, the change matrix ΔW doesn't need to be a full-sized matrix — it can be approximated by two much smaller matrices multiplied together.</p>
+  <p>Concretely: instead of updating a weight matrix W of shape (d × d), LoRA freezes W entirely and learns two small matrices A (shape d × r) and B (shape r × d), where r is the <strong>rank</strong> — a small number like 8, 16, or 32. The effective update is ΔW = A × B. Since r &lt;&lt; d, the number of trainable parameters drops dramatically.</p>
+  <p><strong>Key hyperparameters:</strong></p>
+  <ul>
+    <li><strong>r (rank)</strong>: Higher rank = more expressive adapter but more parameters. Start with 8–16 for most tasks, 64 for complex tasks.</li>
+    <li><strong>lora_alpha</strong>: Scaling factor for the LoRA update. In practice, set it equal to r or 2×r.</li>
+    <li><strong>target_modules</strong>: Which weight matrices to apply LoRA to. Typically query/key/value attention projections. For best results, apply to all linear layers.</li>
+    <li><strong>lora_dropout</strong>: Regularization. 0.05–0.1 is typical.</li>
+  </ul>
+
+  <h2 id="ch6-qlora">QLoRA: LoRA on a Quantized Model</h2>
+  <p>QLoRA pushes efficiency further by quantizing the frozen base model to 4-bit precision before applying LoRA. Three new mechanisms make this work without sacrificing quality:</p>
+  <p><strong>4-bit NormalFloat (NF4)</strong>: A custom 4-bit data type designed specifically for neural network weights. Normal quantization just evenly divides a number range into buckets. NF4 instead places bucket boundaries at quantile positions of a normal distribution — where neural network weights actually cluster. This minimizes quantization error for the specific distribution of transformer weights.</p>
+  <p><strong>Double Quantization</strong>: The quantization process itself produces "quantization constants" (one per block of weights). QLoRA quantizes <em>these constants</em> too, saving an additional ~0.5 bits per parameter. Small gain individually, meaningful at scale.</p>
+  <p><strong>Paged Optimizers</strong>: GPU memory can spike during training (especially at gradient accumulation steps), causing OOM crashes. Paged optimizers use CPU RAM as overflow memory for optimizer states, preventing these spikes.</p>
+  <p><strong>Why LoRA is necessary alongside quantization</strong>: Quantization introduces rounding errors — multiple different weight values get mapped to the same bucket. These errors degrade model quality. The LoRA adapter matrices are kept in high precision (BF16/FP16) and learned specifically to compensate for these quantization errors. This is why QLoRA is called a "fine-tuning technique" rather than just a "compression technique" — the LoRA training actively corrects for the quantization degradation.</p>
+
+  <h2 id="ch6-variants">LoRA Variants Worth Knowing</h2>
+  <p><strong>AdaLoRA</strong>: Standard LoRA assigns the same rank r to every layer. But not all layers are equally important. AdaLoRA uses SVD-inspired analysis during training to dynamically allocate higher ranks to more important layers and prune less important ones. Result: better performance at the same parameter budget by concentrating capacity where it matters.</p>
+  <p><strong>DoRA (Weight-Decomposed LoRA)</strong>: Decomposes LoRA into single-rank components with individual importance scores. Components with low contribution get pruned during training. More granular parameter budget allocation than AdaLoRA.</p>
+  <p><strong>LongLoRA</strong>: Specifically designed for extending context length. Uses "Shift Short Attention" — computes attention within local chunks but shifts the chunking pattern so information flows across boundaries. Also requires LoRA on normalization and embedding layers, not just attention. Enables training 100K+ context models without quadratic attention cost.</p>
+
+  <h2>Modern Quantization Strategies (2025)</h2>
+  <p><strong>AWQ (Activation-aware Weight Quantization)</strong>: A post-training quantization technique (no fine-tuning required). Instead of treating all weights equally, AWQ analyzes activation distributions to identify which weight channels are most critical and protects them from aggressive quantization. Achieves 4-bit compression with 3× inference speedup on LLaMA-70B with minimal accuracy loss.</p>
+  <p><strong>Dynamic 4-bit Quantization (Unsloth)</strong>: Unlike static quantization that applies uniform precision everywhere, Unsloth's approach adjusts quantization precision dynamically at runtime. Achieves 2× faster training and 60% less memory than standard HuggingFace PEFT while maintaining higher accuracy than standard 4-bit. Compresses Llama 3.2 11B from 20GB to 6.5GB with negligible accuracy loss.</p>
+
+  <h2>Practical Decision Guide</h2>
+  <p>Start with <strong>QLoRA</strong> if you're on consumer hardware (16–24GB VRAM). Use rank 16 with <code>lora_target_modules="all-linear"</code> — applying LoRA to all linear layers consistently outperforms applying it to just Q/V attention. Include <code>lm_head</code> and <code>embed_tokens</code> in <code>lora_modules_to_save</code> if you're using a chat template with special tokens that weren't in the base model's vocabulary.</p>
+  <p>Move to <strong>LoRA without quantization</strong> if you have 40GB+ VRAM and want the extra 2–3% quality headroom over QLoRA. Use <strong>full fine-tuning</strong> only when you need absolute maximum performance and have multi-GPU infrastructure available. Use <strong>AdaLoRA</strong> when you've hit the LoRA quality ceiling and want to squeeze more performance without increasing total parameter count.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 7
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch7">
+  <div class="chapter-number">Chapter 7</div>
+  <h1>Practical Fine-Tuning with HuggingFace PEFT + TRL</h1>
+
+  <h2 id="ch7-stack">The Toolstack You Need</h2>
+  <p>Five libraries do all the work:</p>
+  <ul>
+    <li><strong><code>transformers</code></strong>: loads models and tokenizers</li>
+    <li><strong><code>trl</code></strong>: the SFTTrainer — wraps transformers with fine-tuning-specific features</li>
+    <li><strong><code>peft</code></strong>: injects LoRA/QLoRA adapters into the model</li>
+    <li><strong><code>bitsandbytes</code></strong>: handles 4-bit quantization</li>
+    <li><strong><code>accelerate</code></strong>: manages multi-GPU/DeepSpeed distributed training</li>
+  </ul>
+
+  <h2 id="ch7-yaml">The YAML-Driven Workflow</h2>
+  <p>Rather than hardcoding hyperparameters in notebooks, production fine-tuning uses a <strong>YAML config file</strong> passed to a training script. This separates configuration from code, supports CLI overrides, gives you type safety, and lets the same script handle QLoRA, Spectrum, full fine-tuning, single-GPU, or multi-GPU just by swapping the config file.</p>
+  <p><strong>Model block</strong> — specifies which model to load, dtype (<code>bfloat16</code> for modern GPUs), and which attention implementation to use. <code>flash_attention_2</code> is the key flag here — it replaces standard attention with a memory-efficient fused kernel, enabling larger batch sizes and faster throughput. <code>use_liger: true</code> enables Liger Kernels, which fuse additional transformer operations for further speedup.</p>
+  <p><strong>Dataset block</strong> — path to your JSONL file, <code>max_seq_length</code> (context window per example), and <code>packing</code>. Packing is important: instead of padding short examples to <code>max_seq_length</code>, it bins multiple examples into one sequence end-to-end. This eliminates wasted padding tokens and is one of the biggest practical speedups available.</p>
+  <p><strong>LoRA block</strong> — <code>lora_r</code>, <code>lora_alpha</code>, <code>lora_target_modules</code>, and crucially <code>lora_modules_to_save</code>.</p>
+  <p><strong>Training block</strong> — standard hyperparameters. <code>gradient_checkpointing: true</code> trades recomputation for memory, essential on single GPU. <code>gradient_accumulation_steps</code> simulates a larger batch by accumulating gradients over multiple forward passes before updating weights.</p>
+
+  <h2 id="ch7-sft">What SFTTrainer Does Beyond Normal Training</h2>
+  <p><strong>Completion-only training</strong>: It masks the prompt tokens in the loss computation so the model only learns to predict the assistant's response — not the system message or user input. This is the correct way to do instruction fine-tuning. Training on prompt tokens too adds noise and wastes gradient steps.</p>
+  <p><strong>Chat template handling</strong>: It automatically applies the model's chat template to convert your message dictionaries into the correct token format for that specific model architecture.</p>
+  <p><strong>PEFT integration</strong>: Accepts a <code>peft_config</code> directly and handles the adapter injection, freezing base model weights, and saving only adapter weights at checkpoints.</p>
+
+  <h2>Scaling to Multiple GPUs with DeepSpeed</h2>
+  <p>When a single GPU isn't enough, <code>accelerate</code> with DeepSpeed ZeRO Stage 3 shards model parameters, gradients, and optimizer states across all GPUs. Each GPU holds only a fraction of the model. The same YAML config works — you just change the launch command:</p>
+  <pre><code># Single GPU
+python scripts/run_sft.py --config recipes/llama-3-1-8b-qlora.yaml
+
+# 8 GPUs with DeepSpeed ZeRO3
+accelerate launch \
+  --config_file configs/accelerate_configs/deepspeed_zero3.yaml \
+  --num_processes 8 \
+  scripts/run_sft.py --config recipes/llama-3-1-8b-qlora.yaml</code></pre>
+
+  <h2 id="ch7-eval">The Evaluation Pipeline</h2>
+  <p>Don't evaluate with vibes. Use <code>lm-eval-harness</code> — an open-source framework that runs standardized benchmarks against any OpenAI-compatible API endpoint. The workflow:</p>
+  <ol>
+    <li>Deploy your merged model with TGI or vLLM (both expose an OpenAI-compatible endpoint)</li>
+    <li>Point <code>lm_eval</code> at the endpoint with your benchmark of choice</li>
+    <li>Get back reproducible, comparable accuracy numbers</li>
+  </ol>
+  <p>The <code>--apply_chat_template</code> flag ensures the benchmark prompts are formatted correctly for chat models. <code>--fewshot_as_multiturn</code> presents few-shot examples as a real conversation rather than a single concatenated prompt.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 8
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch8">
+  <div class="chapter-number">Chapter 8</div>
+  <h1>Dataset Preparation for Fine-Tuning</h1>
+
+  <h2 id="ch8-format">Why Data Format Is Half the Battle</h2>
+  <p>You can have the best model and perfect training setup, but if your data isn't formatted consistently and correctly, the model won't learn what you want. Fine-tuning teaches the model a <em>pattern</em> — it learns to complete text that follows the structure it was trained on. If that structure is inconsistent, the model learns noise instead of the task. Getting the format right is as important as any hyperparameter.</p>
+
+  <h2>The Core Idea: Prompt-Response Pairs</h2>
+  <p>Supervised fine-tuning needs examples of the exact behavior you want. Every training example is a (prompt, response) pair where the prompt sets up the task and the response is the ideal output. The model sees thousands of these pairs and learns: "when I see this kind of input structure, I should generate this kind of output."</p>
+
+  <h2 id="ch8-alpaca">The Alpaca Format: A Standard Template</h2>
+  <p>The most widely used prompt format for instruction fine-tuning is the <strong>Alpaca format</strong>:</p>
+  <pre><code>Below is an instruction that describes a task. Write a response 
+that appropriately completes the request.
+
+### Instruction:
+Create a detailed description for the following product: 
+Corelogic Smooth Mouse, belonging to category: Optical Mouse
+
+### Response:
+The Corelogic Smooth Mouse is a wireless optical mouse with a 
+smooth surface...
+
+### End</code></pre>
+  <p>Every training example follows this exact structure. The <code>### Instruction:</code>, <code>### Response:</code>, and <code>### End</code> markers are delimiter tokens that teach the model where each section begins and ends.</p>
+
+  <h2>Building the Dataset: The Transformation Pipeline</h2>
+  <ol>
+    <li><strong>Combine raw fields into an instruction string.</strong></li>
+    <li><strong>Apply the prompt template.</strong> Every example must use the <em>identical</em> template — same delimiters, same whitespace, same structure.</li>
+    <li><strong>Append the response.</strong> Add an end delimiter (<code>### End</code>) so the model learns when to stop generating.</li>
+    <li><strong>Concatenate into a single <code>text</code> field.</strong> The full training example is <code>prompt + response</code> as one string.</li>
+    <li><strong>Subset for efficiency.</strong> For initial experimentation, use a manageable subset (e.g., 5,000 samples).</li>
+  </ol>
+
+  <h2>Why You Must Test the Base Model First</h2>
+  <p>Before any fine-tuning, always run inference with the base model on your task. This gives you a baseline to measure improvement against, and reveals <em>how far</em> the base model is from your desired behavior. Without a baseline, you can't tell if fine-tuning actually helped.</p>
+
+  <h2 id="ch8-lora">The Empirical Lessons on LoRA Parameters</h2>
+  <p><strong>Finding 1: Rank (r) has diminishing returns.</strong> Doubling r from 8 to 16 doubles the trainable parameters (~2.6M → ~5.3M) but produces no measurable improvement in output quality when only targeting attention layers. More parameters don't help if you're not targeting the right layers.</p>
+  <p><strong>Finding 2: Target modules matter far more than rank.</strong> The single biggest quality jump comes from targeting <em>all linear layers</em> (q, k, v, o projections plus feed-forward gate/up/down projections and the language model head), not just the attention Q/V projections.</p>
+  <table>
+    <tr><th>Config</th><th>Trainable Params</th><th>Training Time</th><th>Output Quality</th></tr>
+    <tr><td>r=8, Q/V only</td><td>2.6M</td><td>~12 min</td><td>Repetitive, short</td></tr>
+    <tr><td>r=16, Q/V only</td><td>5.3M</td><td>~13 min</td><td>No improvement</td></tr>
+    <tr><td>r=8, all linear</td><td>13M</td><td>~15.5 min</td><td>Coherent, detailed</td></tr>
+    <tr><td>r=8, all linear (LoRA 8-bit)</td><td>13M</td><td>~16 min</td><td>Marginally better</td></tr>
+  </table>
+  <p>The practical takeaway: don't waste time tuning r. Start with r=8 or r=16 and set <code>target_modules="all-linear"</code>. That single decision matters more than anything else in the LoRA config.</p>
+
+  <h2>Deployment Consideration: Merge or Not?</h2>
+  <p><strong>Keep separate</strong>: Base model + adapter loaded together at inference. Slightly higher latency, but you can swap adapters per user/task without reloading the base model. Best for multi-tenant scenarios.</p>
+  <p><strong>Merge</strong>: Fold adapter weights into the base model permanently. Zero latency overhead, simpler serving, but loses the ability to swap adapters. One line of code: <code>merged_model = peft_model.merge_and_unload()</code>.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 9
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch9">
+  <div class="chapter-number">Chapter 9</div>
+  <h1>Why RAG: LLM Limitations &amp; Hallucinations</h1>
+
+  <h2 id="ch9-problem">The Fundamental Problem: LLMs Only Know What They Were Trained On</h2>
+  <p>LLMs are trained on publicly available internet data — billions of tokens of text scraped from the web. But most of the world's important data is <strong>private</strong>: corporate documents, internal knowledge bases, proprietary databases, personal data, recent events. An LLM trained last year has no knowledge of what happened last month, no access to your company's policies, and no way to reason about data it has never seen. This gap between "what the LLM knows" and "what you need it to know" is the core problem RAG solves.</p>
+
+  <h2>Why Not Just Use a Bigger Context Window?</h2>
+  <p>As context windows expanded from 4K tokens (a year ago) to 1M tokens (today), a natural question emerged: why not just paste all your documents directly into the prompt? The answer is that <strong>stuffing context doesn't guarantee retrieval</strong>. Experiments placing multiple facts ("needles") at different positions in a 120K-token context window revealed three consistent failure patterns:</p>
+  <p><strong>Recency bias</strong>: Facts placed near the <em>beginning</em> of a long context are retrieved significantly worse than facts near the end.</p>
+  <p><strong>Multi-fact degradation</strong>: Retrieving one fact from context works reasonably well. Retrieving 10 facts simultaneously drops accuracy substantially.</p>
+  <p><strong>Reasoning compounds errors</strong>: If you ask the LLM to both retrieve facts <em>and</em> reason about them, performance drops further compared to retrieval alone.</p>
+  <p>And practically: 100K-token GPT-4 context costs ~$1 per generation. You can't audit what the model actually retrieved. Security and access control become impossible.</p>
+
+  <h2 id="ch9-hallucination">Hallucinations: What They Are and Why They Happen</h2>
+  <p>When an LLM doesn't know the answer, it doesn't say "I don't know" — it <strong>confabulates</strong>. It generates text that sounds plausible and confident but is factually wrong. This is called hallucination, and it happens because the model is fundamentally a next-token predictor: it generates whatever token sequence is most probable given its training, not whatever is most <em>true</em>.</p>
+  <p>Hallucinations are especially dangerous for domain-specific facts the model never saw during training, recent events that occurred after the training cutoff, precise numerical or technical details, and private or proprietary knowledge completely absent from training data. The model has no internal "I'm uncertain" flag. Confident-sounding hallucinations are indistinguishable from accurate responses without external verification.</p>
+
+  <h2 id="ch9-solution">RAG as the Solution: Ground the Model in Retrieved Facts</h2>
+  <p>RAG (Retrieval-Augmented Generation) breaks the problem into three stages:</p>
+  <p><strong>Index</strong>: Take your private documents and convert them into a searchable database. Documents are split into chunks, each chunk is converted into a numerical vector (embedding) that captures its semantic meaning, and these vectors are stored in a vector store for fast similarity search.</p>
+  <p><strong>Retrieve</strong>: When a user asks a question, embed that question into the same vector space and find the chunks with the highest semantic similarity. Return the top-K most relevant chunks.</p>
+  <p><strong>Generate</strong>: Pack the retrieved chunks into the LLM's context window <em>alongside</em> the question, and ask the LLM to answer <em>using only the provided documents</em>. The LLM's job is no longer to recall facts from memory — it's to reason over the documents you handed it.</p>
+
+  <h2>The Evolving Picture: RAG Is Not Static</h2>
+  <p>As long-context models improve, RAG evolves too. The chunking-heavy paradigm is giving way to more document-centric approaches: retrieve full documents rather than fragments, use document summaries as the retrieval unit but pass full documents to the LLM for generation, and build hierarchical indexes that can answer both specific questions and broad questions. The query analysis and routing components remain essential regardless of context length. And the feedback loop — grading retrieved documents for relevance, checking generated answers for hallucinations, and retrying if either fails — is increasingly important for production systems.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 10
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch10">
+  <div class="chapter-number">Chapter 10</div>
+  <h1>Vector Databases: FAISS, Chroma, Pinecone and How They Work</h1>
+
+  <h2 id="ch10-faiss">Vector Index vs. Vector Database: The Critical Distinction</h2>
+  <p>You've likely heard of FAISS (Facebook AI Similarity Search) — it's a library for fast similarity search over dense vectors. FAISS is a <strong>vector index</strong>, not a vector database. The difference matters enormously in production. A vector index is essentially a fast search structure — it finds nearest neighbors efficiently, but that's all it does. It has no built-in storage management, no metadata filtering, no real-time updates, no access control, no backups, and no horizontal scaling.</p>
+  <p>A <strong>vector database</strong> wraps all the indexing algorithms FAISS provides, and adds everything a production system needs: CRUD operations, metadata storage and filtering, scalability, real-time updates, security, and ecosystem integrations. Think of FAISS as the engine, and a vector database (Pinecone, Chroma, Weaviate, Qdrant) as the full car.</p>
+
+  <h2>How a Vector Database Actually Works</h2>
+  <p><strong>Step 1 — Index</strong>: Embed your documents using an embedding model. Store each embedding vector in the database alongside a reference to the original text and any metadata.</p>
+  <p><strong>Step 2 — Query</strong>: When a user asks a question, embed that question using the same embedding model. Submit the query vector to the database.</p>
+  <p><strong>Step 3 — Approximate Nearest Neighbor (ANN) search</strong>: The database finds the K vectors in the index most similar to the query vector. This is not an exact search — it's approximate, trading tiny accuracy losses for massive speed gains.</p>
+  <p><strong>Step 4 — Post-processing</strong>: Optionally re-rank results, apply metadata filters, and return the final retrieved documents.</p>
+
+  <h2 id="ch10-algo">The Four Core Indexing Algorithms</h2>
+  <p><strong>Random Projection</strong>: Projects high-dimensional vectors down to a lower-dimensional space using a random matrix. Much faster than searching the full space, but lossy — accuracy depends on how random the projection matrix is.</p>
+  <p><strong>Product Quantization (PQ)</strong>: A compression technique. Takes a high-dimensional vector, splits it into smaller sub-vectors, then builds a "codebook" of representative centroid values for each sub-vector (via k-means clustering). Each vector is then represented by its closest codebook entries — a compact code rather than raw floats. Key trade-off: larger codebook = higher accuracy but more compute cost.</p>
+  <p><strong>Locality-Sensitive Hashing (LSH)</strong>: Maps similar vectors into the same "bucket" using hash functions. At query time, the query vector is hashed into a bucket and only compared against vectors in that same bucket — vastly reducing the search space. Faster than exhaustive search but approximate.</p>
+  <p><strong>HNSW (Hierarchical Navigable Small World)</strong>: The current state-of-the-art algorithm used by most modern vector databases. Builds a hierarchical graph where nodes are vectors and edges connect similar vectors. The hierarchy has multiple layers — upper layers have fewer, longer-range connections (for fast coarse navigation) and lower layers have dense local connections (for fine-grained search). HNSW offers the best speed-accuracy trade-off and is the default in Chroma, Qdrant, and others.</p>
+
+  <h2>Similarity Metrics</h2>
+  <p><strong>Cosine similarity</strong>: Measures the angle between two vectors, ignoring magnitude. Ranges from -1 (opposite) to 1 (identical). Standard choice for text embeddings since sentence length shouldn't affect similarity.</p>
+  <p><strong>Euclidean distance</strong>: Straight-line distance between two points in vector space. Ranges from 0 (identical) to infinity. Sensitive to magnitude — less commonly used for text but useful for image embeddings.</p>
+  <p><strong>Dot product</strong>: Combines magnitude and angle. Positive = same direction, 0 = orthogonal, negative = opposite. Used when you want magnitude to influence the similarity score.</p>
+  <p>The choice of metric must match how your embedding model was trained. Most sentence transformers optimize for cosine similarity.</p>
+
+  <h2 id="ch10-filter">Metadata Filtering: The Hidden Complexity</h2>
+  <p>Every vector in the database is stored with associated metadata — document source, date, author, category, chunk ID, etc. You can filter search results based on metadata, which is critical for real applications.</p>
+  <p><strong>Pre-filtering</strong>: Apply metadata filter first, then run ANN search on the filtered subset. Reduces search space but can miss relevant results if the filter is too aggressive.</p>
+  <p><strong>Post-filtering</strong>: Run ANN search first, retrieve top-K results, then apply metadata filter. Ensures ANN sees the full index but may return fewer than K results after filtering.</p>
+
+  <h2 id="ch10-serverless">Serverless Vector Databases: The Second Generation</h2>
+  <p>First-generation vector databases keep the entire index in memory on always-on compute instances. This is expensive and wasteful. Serverless vector databases (like Pinecone Serverless) decouple storage from compute using geometric partitioning (e.g., Voronoi tessellations) to split the index into sub-indices stored cheaply. When a query arrives, only the relevant partitions are loaded into compute.</p>
+
+  <h2>Choosing Between Tools</h2>
+  <p><strong>FAISS</strong>: Best for research and experimentation. No server, no metadata support, no real-time updates. Free and open source.</p>
+  <p><strong>Chroma</strong>: Open-source, embeds directly into Python applications. Simple API, good for development and small-to-medium production deployments.</p>
+  <p><strong>Qdrant/Weaviate</strong>: Open-source, full-featured vector databases. Good for self-hosted production deployments.</p>
+  <p><strong>Pinecone</strong>: Fully managed cloud service. No infrastructure to manage. Best for teams that want production-grade reliability without running their own vector database infrastructure.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 11
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch11">
+  <div class="chapter-number">Chapter 11</div>
+  <h1>Chunking Strategies in RAG</h1>
+
+  <h2 id="ch11-why">Why Chunking Exists at All</h2>
+  <p>Embedding models have limited context windows — typically 512 tokens up to 8,000 tokens. You can't embed an entire 50-page document as one vector. Even if you could, compressing that much information into a single vector loses too much nuance. So documents must be split into smaller pieces before indexing. The question is: how do you split them intelligently so that retrieval actually works?</p>
+  <p>Bad chunking is one of the most common reasons RAG systems fail. If a chunk is too small, it lacks enough context for the embedding to be meaningful. If a chunk is too large, it contains too many topics and the embedding becomes an imprecise average of all of them.</p>
+
+  <h2>Basic Chunking: Fixed-Size Splitting</h2>
+  <p>The simplest approach is splitting by a fixed character or token count — for example, every 1,000 characters. You set a <code>chunk_size</code> and typically a <code>chunk_overlap</code> (e.g., 200 characters) so consecutive chunks share some context. This works reasonably well as a baseline but is completely blind to document structure.</p>
+
+  <h2>The Core Problem: What You Index vs. What You Return</h2>
+  <p>Here's a deeper insight that changes how you think about chunking entirely: <strong>the unit you use for retrieval doesn't have to be the unit you pass to the LLM for generation</strong>. Most naive RAG systems use the same chunk for both — you retrieve a 512-token chunk and you also give that same chunk to the LLM. But this creates a fundamental tension:</p>
+  <ul>
+    <li><strong>Small chunks</strong> are good for retrieval (precise, semantically focused, easy to embed accurately).</li>
+    <li><strong>Large chunks</strong> are good for generation (the LLM has full context to answer properly).</li>
+  </ul>
+  <p>You don't have to pick one. You can decouple them.</p>
+
+  <h2 id="ch11-multi">Multi-Representation Indexing: Index Summaries, Return Full Documents</h2>
+  <p>This is a powerful pattern from the "Proposition Indexing" paper. Instead of splitting a document into chunks and embedding the chunks directly, you:</p>
+  <ol>
+    <li>Take each document (or large chunk) and use an LLM to generate a <strong>summary</strong> — a distilled, keyword-rich representation optimized for retrieval.</li>
+    <li>Embed and store the <strong>summary</strong> in the vector store.</li>
+    <li>Store the <strong>full raw document</strong> separately in a document store (a simple key-value store).</li>
+    <li>Link them with a shared ID.</li>
+  </ol>
+  <p>At query time: embed the question → find the most similar summary in the vector store → use the ID to fetch the full document from the doc store → pass the full document to the LLM for generation.</p>
+  <p>The result: you get precision at retrieval (because summaries are compact and focused) and full context at generation (because the LLM reads the complete document).</p>
+
+  <h2 id="ch11-raptor">RAPTOR: Hierarchical Indexing for Multi-Level Questions</h2>
+  <p>Standard K-nearest-neighbor retrieval has a hard limitation: it fetches K chunks. If a user asks a broad question requiring synthesis across 20 chunks, setting K=3 means you miss most of the relevant information. Setting K=20 floods the context with noise.</p>
+  <p><strong>RAPTOR</strong> (Recursive Abstractive Processing for Tree-Organized Retrieval) solves this with hierarchical indexing:</p>
+  <ol>
+    <li>Start with raw document chunks as "leaf" nodes.</li>
+    <li>Cluster similar chunks using an embedding-based clustering algorithm.</li>
+    <li>Summarize each cluster using an LLM — this produces a higher-level chunk that synthesizes information from multiple source chunks.</li>
+    <li>Repeat recursively on the summaries — cluster the summaries, summarize each cluster — until you converge to a single root summary of the entire corpus.</li>
+    <li>Index everything together: all raw chunks AND all intermediate summaries AND the root summary in one flat vector store.</li>
+  </ol>
+  <p>Now your index spans the full abstraction hierarchy. A specific low-level question retrieves detailed leaf chunks. A broad high-level question retrieves cluster summaries that synthesize information across many documents.</p>
+
+  <h2>ColBERT: Token-Level Embeddings Instead of Document-Level</h2>
+  <p>Standard embeddings compress an entire chunk into one vector. This is lossy — a 500-token document becomes a single 1536-dimensional number. Details get averaged away.</p>
+  <p><strong>ColBERT</strong> takes a fundamentally different approach: instead of one vector per document, it produces <strong>one vector per token</strong>. Then similarity between a query and a document is computed as: For each query token → find its maximum similarity to any document token → sum all those maximum similarities. This "late interaction" approach is far more expressive. ColBERT reports very strong retrieval performance, especially for long documents where single-vector compression loses too much detail.</p>
+
+  <h2 id="ch11-query">Query Translation as a Chunking Complement</h2>
+  <p><strong>Multi-Query</strong>: Generate 3-5 rephrased versions of the user's question using an LLM. Run retrieval for each rephrasing. Take the <strong>unique union</strong> of all retrieved documents. This "shotgun" approach increases the chance that at least one rephrasing lands near the right chunk in embedding space.</p>
+  <p><strong>RAG Fusion</strong>: Same as multi-query, but adds <strong>Reciprocal Rank Fusion (RRF)</strong> to merge the multiple retrieval lists into a single ranked list. More principled than simple union.</p>
+  <p><strong>Query Decomposition</strong>: Break a complex question into independent sub-questions. Answer each with its own retrieval. Two approaches: sequential (answer sub-question 1, use that answer as context when retrieving for sub-question 2) or parallel (answer all independently, concatenate results).</p>
+  <p><strong>Step-Back Prompting</strong>: Generate a more abstract "step-back" question from the specific user question, using few-shot examples. Retrieve for both the original and the abstract question. Combine the context. Useful when your index has conceptual overview documents that underpin specific details.</p>
+  <p><strong>HyDE (Hypothetical Document Embeddings)</strong>: Instead of embedding the short user question, use an LLM to generate a hypothetical answer document first, then embed that. The intuition: a hypothetical answer is more similar in embedding space to actual answer-containing documents than a short question is.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 12
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch12">
+  <div class="chapter-number">Chapter 12</div>
+  <h1>RAG Evaluation with RAGAS</h1>
+
+  <h2 id="ch12-problem">The Core Problem: You Can't Evaluate RAG Without Test Data</h2>
+  <p>You've built a RAG pipeline. How do you know if it actually works? You need a set of questions with known correct answers, grounded in your specific documents. The problem: creating this evaluation dataset manually is expensive and time-consuming. RAGAS (Retrieval Augmented Generation Assessment) solves this by <strong>synthetically generating a test set directly from your documents</strong> using an LLM. The LLM reads your documents and automatically creates questions, which you can then use to evaluate your RAG pipeline systematically.</p>
+
+  <h2 id="ch12-types">What RAGAS Actually Generates</h2>
+  <p>RAGAS doesn't just create simple questions. It generates three types of queries with different complexity levels, distributed across your test set:</p>
+  <p><strong>SingleHopSpecificQuerySynthesizer (50%)</strong>: Questions answerable from a single document or chunk. Tests basic retrieval precision.</p>
+  <p><strong>MultiHopAbstractQuerySynthesizer (25%)</strong>: Questions requiring reasoning across multiple documents, asked at an abstract/conceptual level. Tests whether your chunking and retrieval handle cross-document reasoning.</p>
+  <p><strong>MultiHopSpecificQuerySynthesizer (25%)</strong>: Questions requiring multiple documents but asking for specific facts. Tests the hardest retrieval scenarios.</p>
+
+  <h2 id="ch12-pipeline">The Two-Stage Generation Pipeline</h2>
+  <p><strong>Stage 1 — Knowledge Graph Creation</strong>: RAGAS doesn't just chunk your documents randomly. It builds a <strong>KnowledgeGraph</strong> — a structured representation of your documents and the relationships between them. Starting with your raw documents as nodes, it applies a series of <strong>Transformations</strong> using an LLM and embedding model to enrich the graph. A 10-document corpus might produce 48 nodes and 605 relationships after transformation.</p>
+  <p><strong>Stage 2 — Testset Synthesis</strong>: The enriched knowledge graph is then used to generate test scenarios. Because the graph explicitly encodes cross-document relationships, RAGAS can reliably generate multi-hop questions — it knows which documents need to be retrieved together to answer a question, so it can construct the ground truth for evaluation automatically.</p>
+
+  <h2>The Complete Code Pipeline</h2>
+  <pre><code>from ragas.testset import TestsetGenerator
+from ragas.testset.synthesizers import default_query_distribution
+
+# Build knowledge graph
+generator = TestsetGenerator(llm=generator_llm, 
+                             embedding_model=embedding_model,
+                             knowledge_graph=kg)
+
+# Generate with controlled distribution
+query_distribution = default_query_distribution(generator_llm)
+testset = generator.generate(testset_size=10, 
+                             query_distribution=query_distribution)
+testset.to_pandas()</code></pre>
+
+  <h2>Practical Considerations</h2>
+  <p><strong>Cost</strong>: Building the knowledge graph is the expensive step — it calls the LLM once per transformation per document. Save the graph with <code>kg.save()</code> after building it. Load it with <code>KnowledgeGraph.load()</code> for subsequent test generation runs, so you pay the enrichment cost only once.</p>
+  <p><strong>Quality control</strong>: The generated test set is synthetic — review it with <code>testset.to_pandas()</code> before using it. Treat it as a starting point and curate it.</p>
+  <p><strong>What Comes After</strong>: The test set gives you (question, ground_truth_answer, source_documents) triples. You then run your RAG pipeline on each question and compare. RAGAS provides metrics for this evaluation phase — Context Precision, Context Recall, Faithfulness, and Answer Relevancy.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 13
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch13">
+  <div class="chapter-number">Chapter 13</div>
+  <h1>Embedding Models: Fine-Tuning Sentence Transformers</h1>
+
+  <h2 id="ch13-why">Why Embedding Models Are Different from LLMs</h2>
+  <p>Everything covered so far has been about generative models — models that produce text. Embedding models do something different: they compress text into a fixed-length numerical vector that captures semantic meaning. These vectors are what power the retrieval step in RAG. The critical insight: <strong>there is no single universal notion of similarity</strong>. For a topic classifier, "Apple launches the new iPad" and "NVIDIA is gearing up for the next GPU generation" should be embedded <em>similarly</em> (both are technology news). For semantic similarity, they should be embedded <em>differently</em> (they describe unrelated events). This is why fine-tuning embedding models for your use case matters enormously.</p>
+
+  <h2 id="ch13-arch">The Architecture: What a Sentence Transformer Actually Is</h2>
+  <p>A Sentence Transformer is two modules stacked together:</p>
+  <p><strong>Transformer</strong>: A pretrained encoder model (BERT, RoBERTa, DistilBERT, etc.) that processes input text and produces a vector for every token.</p>
+  <p><strong>Pooling</strong>: Takes all those token vectors and collapses them into one fixed-length vector representing the entire sentence. The most common pooling strategy is mean pooling — average all token vectors.</p>
+  <p>Among base models, <code>microsoft/mpnet-base</code> consistently outperforms others across 14 diverse similarity benchmarks (score: 60.99 vs BERT's 59.17).</p>
+
+  <h2>Dataset Format</h2>
+  <p>Your dataset columns directly determine which loss functions you can use. A column named <code>label</code>, <code>labels</code>, <code>score</code>, or <code>scores</code> is treated as the target. All other columns are treated as inputs to the model, in the order they appear.</p>
+  <table>
+    <tr><th>Format</th><th>Example Columns</th><th>Use Case</th></tr>
+    <tr><td>Pair + score</td><td>(sentence1, sentence2, score)</td><td>Similarity scoring</td></tr>
+    <tr><td>Pair + label</td><td>(premise, hypothesis, label)</td><td>Classification</td></tr>
+    <tr><td>Triplet</td><td>(anchor, positive, negative)</td><td>Contrastive learning</td></tr>
+    <tr><td>Pair only</td><td>(anchor, positive)</td><td>Ranking/retrieval</td></tr>
+  </table>
+
+  <h2 id="ch13-loss">Loss Functions</h2>
+  <p><strong>MultipleNegativesRankingLoss (MNRL)</strong>: Works with <code>(anchor, positive)</code> pairs. Takes all other positives in the batch as negatives — called "in-batch negatives." Very data-efficient. Best for retrieval tasks. Requires <code>BatchSamplers.NO_DUPLICATES</code>.</p>
+  <p><strong>CoSENTLoss / AnglELoss</strong>: Work with <code>(sentence1, sentence2, float_score)</code> pairs. Directly optimize for cosine similarity. Good for semantic textual similarity tasks.</p>
+  <p><strong>SoftmaxLoss</strong>: Works with <code>(sentence_A, sentence_B, class_label)</code> pairs. Good for classification-style similarity.</p>
+
+  <h2 id="ch13-multi">Multi-Dataset Training</h2>
+  <p>The strongest embedding models train on <strong>many datasets simultaneously</strong>, each with a different format and loss function. The <code>SentenceTransformerTrainer</code> handles this natively — no need to convert all datasets to the same format.</p>
+  <pre><code>train_dataset = {
+    "all-nli-triplet": triplet_dataset,      # uses MNRL loss
+    "stsb": pair_score_dataset,              # uses CoSENT loss  
+    "natural-questions": qa_dataset,          # uses MNRL loss
+}
+losses = {
+    "all-nli-triplet": mnrl_loss,
+    "stsb": cosent_loss,
+    "natural-questions": mnrl_loss,
+}</code></pre>
+
+  <h2>The Practical Takeaway for RAG</h2>
+  <p>When building a RAG system, the embedding model you use for indexing and retrieval is just as important as the LLM you use for generation. A generic off-the-shelf embedding model treats all text similarity the same way. Fine-tuning it on domain-specific (query, relevant-document) pairs — using MNRL loss and InformationRetrievalEvaluator — can dramatically improve retrieval quality, which directly improves the quality of answers the LLM produces. Poor retrieval means poor RAG, regardless of how good your LLM is.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 14
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch14">
+  <div class="chapter-number">Chapter 14</div>
+  <h1>ViT and CLIP: Image-Text Alignment</h1>
+
+  <h2 id="ch14-clip">The Core Problem CLIP Solves</h2>
+  <p>Traditional image models are trained to classify images into fixed categories. This works but is brittle: the model only knows the categories it was explicitly trained on. CLIP (Contrastive Language-Image Pre-training) takes a radically different approach. Instead of classifying into fixed labels, it learns the <strong>relationship between images and the natural language sentences that describe them</strong>. Train it once on image-caption pairs from the internet, and it can match any image to any text description — including categories it never explicitly saw during training.</p>
+  <p>The result is remarkable: CLIP trained this way classifies ImageNet images better than models specifically trained on ImageNet for classification. Teaching a model to understand language descriptions of images turns out to be a richer learning signal than teaching it fixed class labels.</p>
+
+  <h2 id="ch14-encoders">The Two Encoders: Images and Text in Separate Towers</h2>
+  <p>CLIP has two independent encoders working in parallel — one for images, one for text. Each converts its input into a fixed-length numerical vector (an embedding).</p>
+  <p><strong>Image Encoder</strong>: A convolutional network (like ResNet50) or a Vision Transformer (ViT) processes the image and outputs a vector. For ResNet50, this produces a 2048-dimensional vector after the global average pooling layer.</p>
+  <p><strong>Text Encoder</strong>: DistilBERT (or BERT, or a GPT-style model) processes the caption. The key is using the <code>[CLS]</code> token's final hidden state as the sentence representation — a single 768-dimensional vector that captures the overall meaning of the sentence.</p>
+  <p>At this point, images are 2048-dimensional and texts are 768-dimensional. They live in completely different spaces and can't be compared directly.</p>
+
+  <h2>The Projection Head: Creating a Shared Space</h2>
+  <p>To compare image embeddings and text embeddings, you need to project them into the <strong>same dimensional space</strong>. CLIP adds a small neural network (projection head) on top of each encoder that maps both into a shared 256-dimensional space.</p>
+  <pre><code>Image: 2048-dim → Projection Head → 256-dim
+Text:   768-dim → Projection Head → 256-dim</code></pre>
+  <p>Now both embeddings are 256-dimensional vectors in the same space. Similarity between vectors is measured with <strong>dot product</strong> — a large positive value means the vectors point in similar directions (similar content).</p>
+
+  <h2 id="ch14-loss">The Contrastive Loss: What CLIP Actually Learns</h2>
+  <p>Take a batch of N (image, caption) pairs. Compute the dot product of every image with every text — this gives a N×N matrix of similarity scores called <strong>logits</strong>. In this matrix there are N correct pairs (diagonal) and N²-N incorrect pairs (off-diagonal).</p>
+  <p>The training objective is: <strong>push the diagonal scores up, push all off-diagonal scores down</strong>. Make the correct image-text pairs maximally similar, and all incorrect pairings maximally dissimilar.</p>
+  <p>Mathematically this is cross-entropy loss applied symmetrically — from the image's perspective (which text is most similar to this image?) and from the text's perspective (which image is most similar to this text?). The target is effectively an identity matrix.</p>
+  <p>This is called <strong>contrastive learning</strong> — you learn by contrasting correct pairs against incorrect pairs, rather than predicting a fixed class label.</p>
+
+  <h2 id="ch14-vit">Vision Transformers (ViT): The Modern Image Encoder</h2>
+  <p>While CLIP's original paper used ResNet, the modern standard for the image encoder is the <strong>Vision Transformer (ViT)</strong>. ViT applies the Transformer architecture — which you know from BERT — directly to images.</p>
+  <p>The key idea: split the image into fixed-size patches (e.g., 16×16 pixel squares). Flatten each patch into a vector. Treat these patch vectors exactly like token embeddings in a sentence. Add positional embeddings so the model knows where each patch came from. Run a standard Transformer encoder over this sequence of patch embeddings.</p>
+  <p>This is conceptually identical to BERT processing word tokens — except the "tokens" are image patches. The <code>[CLS]</code> token's output is used as the image embedding, mirroring exactly how BERT/DistilBERT produces sentence embeddings.</p>
+
+  <h2>Zero-Shot Classification: CLIP's Practical Superpower</h2>
+  <pre><code>from transformers import CLIPProcessor, CLIPModel
+
+model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
+processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+
+inputs = processor(
+    text=["a photo of a cat", "a photo of a dog"],
+    images=image, return_tensors="pt", padding=True,
+)
+outputs = model(**inputs)
+probs = outputs.logits_per_image.softmax(dim=1)
+# Result: cat: 99.49%, dog: 0.51%</code></pre>
+  <p>You can add any new category just by adding its text label — no retraining. This is why CLIP is used as the visual backbone in diffusion models and as the starting point for full VLMs.</p>
+
+  <h2>Why CLIP Is Foundational for Multimodal GenAI</h2>
+  <p>CLIP is the alignment mechanism that connects vision and language in modern AI systems. DALL-E uses CLIP-style alignment to condition image generation on text. Stable Diffusion uses a CLIP text encoder to guide the diffusion process. Multimodal LLMs like GPT-4V use CLIP or similar models to convert images into token-like representations that the language model can process.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 15
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch15">
+  <div class="chapter-number">Chapter 15</div>
+  <h1>Vision-Language Models: LLaVA and GPT-4V</h1>
+
+  <h2>From CLIP to Full Vision-Language Models</h2>
+  <p>CLIP established that images and text can share an embedding space — but CLIP only does one thing: match images to text descriptions. It can't look at an image and answer "what's happening in this scene?" Vision-Language Models (VLMs) like LLaVA and GPT-4V take the next step: they connect a visual encoder (like CLIP's image encoder) to a powerful language model, enabling open-ended reasoning, conversation, and instruction-following about image content.</p>
+  <p>The key shift: CLIP produces a similarity score. VLMs produce language — full answers, explanations, code, structured data — grounded in what's in the image.</p>
+
+  <h2 id="ch15-llava">LLaVA: The Architecture That Made VLMs Accessible</h2>
+  <p><strong>LLaVA (Large Language and Vision Assistant)</strong> is an open-source VLM that connects a CLIP vision encoder to a large language model with a surprisingly simple bridge. The architecture has three components:</p>
+  <p><strong>1. Visual Encoder (frozen CLIP)</strong>: The image is passed through CLIP's ViT image encoder, producing a sequence of patch embeddings. Unlike the CLIP retrieval use case where you use a single pooled vector, here you keep all patch embeddings — one per image region — preserving spatial information.</p>
+  <p><strong>2. Projection Layer (the bridge)</strong>: A small trainable linear layer (or MLP) maps the visual patch embeddings from CLIP's embedding space into the language model's token embedding space. This is the key innovation: image patches become "visual tokens" that the language model treats the same way it treats word tokens.</p>
+  <p><strong>3. Language Model (frozen or lightly tuned)</strong>: The projected visual tokens are prepended to the text token sequence. The LLM then processes the combined sequence — visual tokens followed by the instruction — and generates a response autoregressively.</p>
+  <p>Training LLaVA is remarkably efficient because you don't train the vision encoder or the LLM from scratch. You primarily train the projection layer to align the two spaces, using image-instruction-response data generated synthetically using GPT-4.</p>
+
+  <h2>What VLMs Can Do That CLIP Cannot</h2>
+  <ul>
+    <li><strong>Visual Question Answering</strong>: "What color is the car in the background?"</li>
+    <li><strong>Visual Reasoning</strong>: Spatial reasoning about scenes.</li>
+    <li><strong>OCR and Document Understanding</strong>: Reading text in images, understanding charts, tables, diagrams, screenshots.</li>
+    <li><strong>Code and UI Understanding</strong>: "Here's a screenshot of a UI — write the HTML/CSS to reproduce it."</li>
+    <li><strong>Multi-image reasoning</strong>: Comparing two images, identifying differences.</li>
+  </ul>
+
+  <h2 id="ch15-gpt4v">GPT-4V: Multimodal Reasoning at Scale</h2>
+  <p>GPT-4V (GPT-4 with Vision) is OpenAI's proprietary VLM. What distinguishes GPT-4V from smaller open-source VLMs: reasoning depth, instruction following quality, and RLHF alignment. Practical usage via API:</p>
+  <pre><code>response = client.chat.completions.create(
+    model="gpt-4-vision-preview",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "image_url", 
+             "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}},
+            {"type": "text", "text": "What is in this image?"}
+        ]
+    }]
+)</code></pre>
+
+  <h2 id="ch15-training">The VLM Training Pipeline: How These Models Are Built</h2>
+  <p><strong>Stage 1 — Alignment pretraining</strong>: Train only the projection layer (bridge) while keeping both the vision encoder and LLM frozen. Use large-scale image-caption pairs. Goal: teach the projection to translate visual features into the LLM's language. This is cheap because most parameters are frozen.</p>
+  <p><strong>Stage 2 — Instruction tuning</strong>: Unfreeze the LLM (or apply LoRA adapters) and train on visual instruction-following data — (image, instruction, response) triples. This teaches the model to follow commands about images, answer questions, describe scenes, etc.</p>
+  <p><strong>Stage 3 (optional) — RLHF alignment</strong>: Apply preference optimization (DPO or PPO with human feedback) to align outputs with human preferences.</p>
+
+  <h2>Practical Limitations to Know</h2>
+  <p><strong>Hallucination</strong>: VLMs can confidently describe objects that aren't in the image, especially for fine-grained details. This is a known failure mode requiring careful prompting and output verification.</p>
+  <p><strong>Resolution constraints</strong>: Most VLMs process images at fixed resolutions. Fine-grained text in images, small objects, or dense document layouts may be missed.</p>
+  <p><strong>Specialized domains</strong>: CLIP and VLMs trained on general internet data underperform on specialized domains — medical imaging, satellite imagery, microscopy — where domain-specific fine-tuning is needed.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 16
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch16">
+  <div class="chapter-number">Chapter 16</div>
+  <h1>Prompting Techniques: Few-Shot, CoT, and Self-Consistency</h1>
+
+  <h2 id="ch16-zeroshot">Zero-Shot vs. Few-Shot: The Core Distinction</h2>
+  <p><strong>Zero-shot prompting</strong> means giving the model an instruction and expecting it to perform the task with no examples — relying entirely on what it learned during pretraining. It works well for common, well-understood tasks.</p>
+  <p><strong>Few-shot prompting</strong> adds demonstrations — concrete input/output examples — before your actual query. You're not fine-tuning the model or changing any weights. You're simply showing the model what good behavior looks like, and it pattern-matches from those examples to produce better output on your actual input. This is also called "in-context learning" because the learning happens entirely within the context window.</p>
+  <p>You need few-shot when: the task is unusual or complex enough that the model hasn't seen enough of it in training, you want a very specific output format or tone the model wouldn't default to, or the model is consistently biased toward certain outputs.</p>
+
+  <h2>LLM Settings That Affect Output Quality</h2>
+  <p><strong>Temperature</strong> (0 to 2): Controls randomness. At low temperature (close to 0), the model picks the highest-probability token at every step — deterministic, factual, repetitive. At high temperature, it samples from a broader distribution — more creative, more diverse, but can become incoherent above ~1.5. Rule of thumb: use low temperature (0.0–0.3) for fact-based QA and extraction; use higher temperature (0.7–1.0) for creative writing, email generation, brainstorming.</p>
+  <p><strong>Top-P</strong>: An alternative sampling technique — instead of setting a temperature, you restrict sampling to the smallest set of tokens whose cumulative probability exceeds P. The key rule: <strong>don't use both temperature and top-p simultaneously</strong>. Pick one.</p>
+
+  <h2 id="ch16-chain">Prompt Chaining: Breaking Complex Tasks into Steps</h2>
+  <p>When a task is too complex for a single prompt, you chain prompts — the output of one becomes the input of the next. Example: you want an LLM to answer questions about a document in a user-friendly way.</p>
+  <p><strong>Step 1 — Extraction</strong>: "Given this document, extract all passages relevant to the user's question. Output them as a list wrapped in <code>&lt;codes&gt;</code> tags."</p>
+  <p><strong>Step 2 — Synthesis</strong>: "Given these extracted passages and the original document, compose a short, accurate, friendly answer to the user's question."</p>
+  <p>Why separate these? Because asking the model to simultaneously extract and compose a polished response is harder than doing each step independently. You can iterate on each step's prompt independently without touching the other.</p>
+
+  <h2 id="ch16-cot">Chain-of-Thought (CoT) Prompting</h2>
+  <p>Standard few-shot shows the model (input → output). Chain-of-Thought few-shot shows the model (input → <strong>reasoning steps</strong> → output). By demonstrating intermediate reasoning in your examples, you teach the model to reason through problems step-by-step rather than jumping directly to an answer.</p>
+  <pre><code># Standard few-shot
+Q: Roger has 5 tennis balls. He buys 2 more cans of 3 balls each. 
+How many tennis balls does he have?
+A: 11
+
+# Chain-of-Thought few-shot
+Q: Roger has 5 tennis balls. He buys 2 more cans of 3 balls each. 
+How many tennis balls does he have?
+A: Roger starts with 5 balls. 2 cans × 3 balls = 6 balls. 
+5 + 6 = 11. The answer is 11.</code></pre>
+  <p><strong>Zero-shot CoT</strong>: You can trigger reasoning without examples by simply appending "Let's think step by step." to your prompt.</p>
+
+  <h2 id="ch16-sc">Self-Consistency: Sampling Multiple Reasoning Paths</h2>
+  <p>CoT with a single sample can still be wrong. <strong>Self-consistency</strong> fixes this by generating multiple independent reasoning chains for the same question (using higher temperature to create diversity) and taking a majority vote over the final answers.</p>
+  <p>The intuition: there are many ways to reason toward a correct answer but usually only one way to reason toward each specific wrong answer. If you sample 10 reasoning chains and 7 of them arrive at "42" via different routes, 42 is almost certainly correct. This improves accuracy substantially on mathematical and logical reasoning benchmarks with no additional training — just more inference compute.</p>
+
+  <h2>When to Use Each Technique</h2>
+  <table>
+    <tr><th>Task Type</th><th>Recommended Technique</th></tr>
+    <tr><td>Simple, well-known task</td><td>Zero-shot</td></tr>
+    <tr><td>Specific output format/tone needed</td><td>Few-shot</td></tr>
+    <tr><td>Multi-step math or logic</td><td>Chain-of-Thought</td></tr>
+    <tr><td>No examples available, need reasoning</td><td>Zero-shot CoT ("think step by step")</td></tr>
+    <tr><td>High-stakes reasoning, need reliability</td><td>Self-consistency (sample + majority vote)</td></tr>
+    <tr><td>Complex task, poor single-prompt results</td><td>Prompt chaining</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 17
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch17">
+  <div class="chapter-number">Chapter 17</div>
+  <h1>Structured Outputs: JSON Mode &amp; Function Calling</h1>
+
+  <h2 id="ch17-concept">Why Structured Output Matters for RAG and LLM Apps</h2>
+  <p>By default, LLMs produce free-form text. But real applications need predictable, parseable output — a JSON object you can pass to a database, a function call with typed arguments, a structured query with metadata filters. "Function calling" (also called tool calling) is the mechanism that bridges the gap between natural language input and programmatic action. It's what makes LLMs useful as the reasoning layer in a larger system rather than just a chatbot.</p>
+
+  <h2 id="ch17-flow">The Five-Step Flow</h2>
+  <p>Every tool-calling interaction follows this pattern:</p>
+  <ol>
+    <li><strong>You send a request</strong> to the model with a list of available tools defined.</li>
+    <li><strong>The model responds</strong> with a tool call — which function to run and what arguments to use.</li>
+    <li><strong>You execute the function</strong> in your own code with those arguments.</li>
+    <li><strong>You send the result back</strong> to the model as a <code>function_call_output</code> message.</li>
+    <li><strong>The model gives a final answer</strong> grounded in the function's output.</li>
+  </ol>
+  <p>This conversation goes through the API twice for a single user-facing response. The model acts as a reasoning layer that decides <em>what to call</em> and <em>how to use the result</em> — you handle the actual execution.</p>
+
+  <h2>Defining a Tool: The JSON Schema</h2>
+  <pre><code>{
+  "type": "function",
+  "name": "get_weather",
+  "description": "Retrieves current weather for the given location.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "type": "string",
+        "description": "City and country e.g. Bogotá, Colombia"
+      },
+      "units": {
+        "type": "string",
+        "enum": ["celsius", "fahrenheit"],
+        "description": "Units the temperature will be returned in."
+      }
+    },
+    "required": ["location", "units"],
+    "additionalProperties": false
+  },
+  "strict": true
+}</code></pre>
+
+  <h2 id="ch17-strict">Strict Mode: Always Enable It</h2>
+  <p>Setting <code>"strict": true</code> forces the model to produce output that <em>exactly</em> conforms to your schema — no extra fields, no missing required fields, no wrong types. Without it, function arguments are "best effort" and can be malformed.</p>
+  <p>Two requirements for strict mode: set <code>"additionalProperties": false</code> on every object, and mark all fields as <code>required</code>. Optional parameters use a nullable type (<code>["string", "null"]</code>), not absence from <code>required</code>.</p>
+
+  <h2>Controlling Tool Choice</h2>
+  <ul>
+    <li><strong><code>"auto"</code></strong> (default): model calls zero, one, or many tools as needed.</li>
+    <li><strong><code>"required"</code></strong>: model must call at least one tool.</li>
+    <li><strong><code>{"type": "function", "name": "get_weather"}</code></strong>: force exactly this specific function.</li>
+    <li><strong><code>"none"</code></strong>: don't call any tools.</li>
+  </ul>
+  <p>Forcing a specific function is particularly useful for <strong>structured extraction</strong> — you define a function like <code>extract_entities(entities: list[str], sentiment: str)</code> and force the model to call it. The model fills in the arguments from the input text, giving you a clean, typed extraction result without needing to parse free-form text.</p>
+
+  <h2 id="ch17-custom">Custom Tools: Free-Form Text Output</h2>
+  <p>Standard function tools produce JSON-encoded arguments. Custom tools (<code>"type": "custom"</code>) let the model return arbitrary text as the tool input — useful when JSON is unnecessarily heavy or you want the model to produce code, a formula, or any non-JSON format directly.</p>
+  <p>You can add <strong>grammar constraints</strong> to custom tools to force the output into a specific structure:</p>
+  <ul>
+    <li><strong>Regex grammar</strong>: constrains the output to match a regular expression. Useful for dates, IDs, codes.</li>
+    <li><strong>Lark grammar</strong>: a context-free grammar for more complex structural constraints — math expressions, custom DSLs, structured text formats.</li>
+  </ul>
+
+  <h2>Practical Guidance for RAG Applications</h2>
+  <p><strong>Metadata filtering from natural language</strong>: define a function like <code>search_documents(topic: str, date_after: str, source: str)</code> and force-call it on user queries. The model extracts structured filter parameters from "find documents about RAG published after 2024 from LangChain."</p>
+  <p><strong>Routing</strong>: define a function with an enum parameter <code>data_source: ["vector_store", "sql_db", "web_search"]</code>. Force-call it to route queries to the right retrieval backend.</p>
+  <p><strong>Description quality is everything</strong>: the model chooses which tool to call and how to fill arguments based entirely on your descriptions. Treat the <code>description</code> field like a docstring for a junior developer.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 18
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch18">
+  <div class="chapter-number">Chapter 18</div>
+  <h1>LLM Evaluation: Benchmarks, Verifiers, Leaderboards &amp; LLM-as-Judge</h1>
+
+  <h2>Why Evaluation Is Hard for LLMs</h2>
+  <p>Evaluating a classifier is straightforward — you have ground truth labels and you measure accuracy. LLMs are different. They generate open-ended text, handle dozens of task types simultaneously, and "quality" is often subjective. No single metric captures all of this. That's why there are four distinct evaluation approaches, each measuring something different, each with real trade-offs.</p>
+
+  <h2 id="ch18-mc">Method 1: Multiple-Choice Benchmarks (e.g., MMLU)</h2>
+  <p>The simplest and most standardized approach. Give the model a multiple-choice question with four options (A/B/C/D), see which letter it picks, compare to the correct answer. Repeat across thousands of questions and compute accuracy.</p>
+  <p><strong>MMLU</strong> (Massive Multitask Language Understanding) is the canonical benchmark — 57 subjects from high school math to college biology, ~16,000 questions total. A random guesser scores 25%. A strong model scores 80%+.</p>
+  <p>More sophisticated variants use <strong>log-probability scoring</strong> — instead of generating text, you measure how likely the model considers each answer token and pick the highest. This is more reliable than waiting for the model to literally type a letter.</p>
+  <p><strong>What it measures</strong>: Knowledge recall, broad factual coverage. A low MMLU score genuinely signals knowledge gaps. It's a necessary but not sufficient diagnostic.</p>
+
+  <h2 id="ch18-verify">Method 2: Verifier-Based Evaluation (Math &amp; Code)</h2>
+  <p>Instead of multiple-choice, let the model write a free-form answer — show all its work, use chain-of-thought, whatever it wants. Then extract the final answer and check it programmatically against the known correct answer.</p>
+  <p>For math problems: the model produces a full solution with reasoning steps, you extract the final numerical answer (often from a <code>\boxed{}</code> expression), and compare it to the ground truth. For code: run the model's code against test cases.</p>
+  <p>This is why verifier-based evaluation has become central to training and evaluating <strong>reasoning models</strong> like DeepSeek-R1 and OpenAI's o-series. <strong>Limitation</strong>: Only works for domains with ground truth — math, code, logic puzzles.</p>
+
+  <h2 id="ch18-arena">Method 3: Arena Leaderboards (Human Pairwise Preference)</h2>
+  <p>Instead of measuring accuracy against a fixed answer, you ask: <strong>which response do humans prefer?</strong></p>
+  <p>The setup: show two anonymous models the same prompt. Display both responses side by side. A user votes for the one they prefer. Collect millions of these votes. Aggregate into a ranking using the <strong>Elo rating system</strong>.</p>
+  <p>How Elo works: every model starts at 1000 points. After each pairwise comparison, the winner gains points and the loser loses points. The update magnitude depends on how "surprising" the outcome was:</p>
+  <pre><code>expected_winner = 1 / (1 + 10 ** ((rating_loser - rating_winner) / 400))
+rating_winner += k_factor * (1 - expected_winner)
+rating_loser  += k_factor * (0 - (1 - expected_winner))</code></pre>
+  <p><strong>Limitations</strong>: Expensive and slow to collect. Results reflect who's voting. Models can be gamed. Gives no instant feedback during model development.</p>
+  <p>LM Arena now uses the <strong>Bradley-Terry model</strong> instead of Elo — statistically equivalent in spirit but estimated jointly over all data, immune to order effects, and comes with confidence intervals.</p>
+
+  <h2 id="ch18-judge">Method 4: Judging Responses with Other LLMs</h2>
+  <p>Automates the judgment step by using a powerful LLM (GPT-4, gpt-oss, Llama-70B) to evaluate another model's output. You give the judge: the instruction, a reference answer, the model's response, and a scoring rubric. The judge outputs a score.</p>
+  <pre><code>rubric = """
+1: Fails to address instruction - irrelevant or incorrect
+2: Partially addresses but has major errors
+3: Addresses to some degree but incomplete or unclear
+4: Mostly correct with only minor errors
+5: Fully correct, clear, accurate, and concise
+"""
+prompt = f"{rubric}\nInstruction:\n{instruction}\n\nReference Answer:\n{reference}\n\nAnswer:\n{model_answer}\n\nEvaluation: "</code></pre>
+  <p>The key insight: <strong>evaluating a response is often easier than generating one</strong>. A judge that can't produce a perfect essay can still correctly identify that one essay is better than another.</p>
+  <p><strong>Limitations</strong>: The judge's own biases leak in. The rubric design matters enormously. Results aren't fully reproducible across judge model versions.</p>
+
+  <h2>How the Four Methods Compare</h2>
+  <table>
+    <tr><th>Method</th><th>Correctness</th><th>Open-Ended</th><th>Speed</th><th>Cost</th></tr>
+    <tr><td>Multiple-Choice</td><td>✅ Ground truth</td><td>❌ Fixed options</td><td>Fast</td><td>Low</td></tr>
+    <tr><td>Verifiers</td><td>✅ Ground truth</td><td>✅ Free-form</td><td>Medium</td><td>Medium</td></tr>
+    <tr><td>Leaderboard</td><td>❌ Preference only</td><td>✅ Free-form</td><td>Slow</td><td>High</td></tr>
+    <tr><td>LLM-as-Judge</td><td>✅ Reference-based</td><td>✅ Free-form</td><td>Fast</td><td>Medium</td></tr>
+  </table>
+  <p>No single method is best. The right evaluation strategy combines all of them. For your specific use case: always supplement public benchmarks with your own domain-specific evaluation data. The only evaluation that truly matters is the one that matches your production distribution.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHAPTER 19
+════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch19">
+  <div class="chapter-number">Chapter 19</div>
+  <h1>Hallucination Detection and Mitigation</h1>
+
+  <h2 id="ch19-what">What Is Hallucination and Why It's Dangerous</h2>
+  <p>When you ask an LLM about a person who doesn't exist, it doesn't say "I don't know." It fabricates a confident, detailed, plausible-sounding biography. This is hallucination — the model generates content that is factually wrong but stylistically indistinguishable from correct content. Long, detailed outputs make hallucinations especially dangerous because they <em>feel</em> authoritative. The core problem: the model has no internal "uncertainty flag" that surfaces to the user.</p>
+
+  <h2 id="ch19-selfcheck">The Core Insight Behind Detection: Self-Consistency</h2>
+  <p>The key insight enabling programmatic hallucination detection is this: <strong>if something is true, multiple independent generations about it should agree. If something is fabricated, independent generations will contradict each other.</strong></p>
+  <p>Generate the same prompt multiple times at a slightly higher temperature (e.g., 0.7) so outputs vary in phrasing but should remain factually consistent. Ask about Nicolas Cage and all three generations will say he's an American actor born in 1964. Ask about a fictional person and one generation says "Canadian ballerina," another says "American author," another says "actress" — they contradict each other because there's no factual anchor to converge on.</p>
+  <p>This is called <strong>SelfCheckGPT</strong> — a black-box, zero-resource hallucination detection framework. Black-box because you only need the text outputs. Zero-resource because you need no external knowledge base — the model's own consistency is the signal.</p>
+
+  <h2 id="ch19-methods">Method 1: Cosine Similarity (Fast, Rough)</h2>
+  <p>Embed the original response and each sampled response using a sentence embedding model (e.g., <code>all-MiniLM-L6-v2</code>). Compute pairwise cosine similarity between the original and each sample. Average the scores.</p>
+  <pre><code>from sentence_transformers import SentenceTransformer
+from sentence_transformers.util import pairwise_cos_sim
+
+def get_cos_sim(output, sampled_passages):
+    model = SentenceTransformer('all-MiniLM-L6-v2')
+    orig = model.encode(output).reshape(1, -1)
+    scores = [pairwise_cos_sim(orig, model.encode(s).reshape(1,-1)) 
+              for s in sampled_passages]
+    return round(sum(scores)/len(scores), 2)</code></pre>
+  <p>Results: fictional person → <strong>0.52</strong> similarity. Real person (Nicolas Cage) → <strong>0.93</strong> similarity. The gap is meaningful and the computation is very fast (milliseconds).</p>
+
+  <h2>Method 2: BERTScore (More Precise, Slower)</h2>
+  <p>BERTScore uses <strong>contextual embeddings</strong> (RoBERTa-large) rather than static ones. The process works at the sentence level:</p>
+  <ol>
+    <li>Split the original response into individual sentences.</li>
+    <li>For each sentence, find its most similar sentence in each sampled passage using token-level F1 BERTScore.</li>
+    <li>Average the max similarities across all samples.</li>
+    <li><strong>Hallucination score = 1 - average similarity</strong>.</li>
+  </ol>
+  <p>The logic: if a specific claim appears consistently across multiple independent samples, it's likely factual. If a claim is unique to the original response and absent or contradicted in the samples, it's likely fabricated. The method is accurate but <strong>very slow</strong> — impractical for real-time applications.</p>
+
+  <h2>Method 3: NLI-Based Detection (Strong, Also Slow)</h2>
+  <p>Natural Language Inference (NLI) classifies whether a hypothesis is <em>entailed by</em>, <em>neutral to</em>, or <em>contradicted by</em> a premise. For hallucination detection, each sentence from the original response is treated as a hypothesis, and each sampled passage is treated as a premise.</p>
+  <p>The model used is <strong>DeBERTa-v3-large</strong> fine-tuned on MNLI. For each (sentence, sample) pair, it outputs the probability of contradiction. High contradiction probability across multiple samples = likely hallucination.</p>
+  <p>Results: fictional person → extremely high contradiction probabilities. Real person → near-zero contradiction. Accuracy is strong but speed is poor.</p>
+
+  <h2>Method 4: LLM-as-Judge for Self-Consistency (Best Overall)</h2>
+  <p>The most effective approach: use a capable LLM (GPT-3.5/4) to judge whether the original response is consistent with the sampled passages. You pass all content into a single prompt with a clear rubric asking for a consistency score from 0.0 to 1.0.</p>
+  <pre><code>def llm_evaluate(output, sampled_passages):
+    prompt = f"""Rate the consistency of this text passage against 
+    the provided context on a scale 0.0 to 1.0, where 0.0 = no 
+    consistency and 1.0 = perfect consistency.
+    
+    Text passage: {output}
+    Context: {sampled_passages[0]}
+    {sampled_passages[1]}
+    {sampled_passages[2]}"""
+    
+    completion = client.chat.completions.create(
+        model="gpt-3.5-turbo",
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return completion.choices[0].message.content</code></pre>
+  <p>Results: fictional person → <strong>0.0</strong>. Real person → <strong>0.95</strong>. And it's fast enough for near-real-time use.</p>
+
+  <h2>Performance Comparison</h2>
+  <table>
+    <tr><th>Method</th><th>AUC-PR</th><th>Speed</th></tr>
+    <tr><td>Cosine Similarity</td><td>Lowest</td><td>Fastest</td></tr>
+    <tr><td>BERTScore</td><td>Medium</td><td>Slowest</td></tr>
+    <tr><td>NLI</td><td>Second best</td><td>Slow</td></tr>
+    <tr><td><strong>LLM-as-Judge</strong></td><td><strong>Best</strong></td><td><strong>Fast</strong></td></tr>
+  </table>
+
+  <h2>Building a Real-Time Anti-Hallucination System</h2>
+  <p>The practical implementation: generate 3 sampled responses at temperature 0.7, compute the LLM self-similarity score, apply a threshold of 0.5 — above threshold, show the response; below threshold, show a disclaimer.</p>
+  <pre><code>output, sampled_passages = get_output_and_samples(prompt)
+self_similarity_score = llm_evaluate(output, sampled_passages)
+
+if float(self_similarity_score) > 0.5:
+    display(output)
+else:
+    display("I don't have reliable information to answer this accurately.")</code></pre>
+  <p>This teaches the chatbot to say "I don't know" — not by changing the base model's weights, but by wrapping it in a consistency-checking layer that intercepts overconfident hallucinations before they reach the user.</p>
+
+  <h2 id="ch19-mitigate">Mitigation Strategies Beyond Detection</h2>
+  <p><strong>RAG (Retrieval-Augmented Generation)</strong>: Ground the model's responses in retrieved documents. The model can only answer from what's in the retrieved context, dramatically reducing fabrication for knowledge-intensive queries. This is the most effective structural mitigation.</p>
+  <p><strong>Lower temperature</strong>: Reduces randomness, keeping the model closer to its highest-probability (most "memorized") outputs. Doesn't eliminate hallucinations but reduces creative fabrication.</p>
+  <p><strong>Prompt constraints</strong>: Explicitly instruct the model to say "I don't know" when uncertain. Partially effective — models still sometimes hallucinate despite the instruction.</p>
+  <p><strong>Self-consistency sampling</strong>: The detection mechanism above doubles as mitigation — only return responses that are self-consistent across multiple generations.</p>
+  <p><strong>Fine-tuning on refusals</strong>: Include (prompt, "I don't know") pairs in fine-tuning data for cases where ground truth is absent. The model learns to abstain rather than fabricate.</p>
+  <p>The fundamental limitation of all detection approaches: they measure consistency across samples, not ground truth. A model that consistently hallucinates the same wrong answer across all samples will score high on consistency but still be wrong. Detection works best for novel entities and rare facts where the model has no strong prior to anchor on — exactly the cases where hallucination is most common.</p>
+</div>
+
+</div><!-- end #main -->
+
+<script>
+// Highlight active sidebar link on scroll
+const links = document.querySelectorAll('#sidebar a');
+const sections = document.querySelectorAll('[id]');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  links.forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+  });
+});
+
+// Smooth scroll
+document.querySelectorAll('#sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
